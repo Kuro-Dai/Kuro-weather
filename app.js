@@ -1,6 +1,6 @@
 /* 전국 물때 · 날씨 — app.js
- * 검색(한글·해역·초성) · 해역 필터 · 즐겨찾기 ★ · 테마(자동/다크/파스텔)
- * SVG 코사인 물때 곡선 · 날씨 이모지 · localStorage/sessionStorage 저장
+ * 검색 드롭다운(실시간) · 해역 탭(전체/동해/서해/남해/제주/⭐) · 즐겨찾기 ★ (localStorage 'tide_favs')
+ * 출조 지수 · 시간대별 해황(3시간) · 주간 7일 · SVG 코사인 물때 곡선 · 테마(자동/다크/파스텔)
  */
 (function () {
   'use strict';
@@ -11,6 +11,7 @@
   var ATLAS = DATA.atlas || {};
   var ATLAS_W = 448, ATLAS_H = 164;
   var SPRITE_S = 0.52;                  /* 아틀라스 → 도트 물고기 표시 배율 (세로 18~20px) */
+  var FAV_KEY = 'tide_favs';            /* 즐겨찾기: JSON 배열 하나만 저장, 탭할 때만 write */
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -20,13 +21,13 @@
     query: '',
     currentId: DATA.harbors[0].id,
     favs: {},
+    dropIds: [],
     animate: false
   };
 
   /* ---------- 저장소 ---------- */
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-  function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
   function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
 
@@ -44,6 +45,11 @@
       if (DATA.harbors[i].id === id) return DATA.harbors[i];
     }
     return DATA.harbors[0];
+  }
+
+  function mulText(mul) {
+    if (mul === null || mul === undefined || mul === '') return '-';
+    return (typeof mul === 'number') ? (mul + '물') : String(mul);
   }
 
   /* ---------- 테마: 자동(폰 설정) → 다크 → 파스텔 ---------- */
@@ -83,20 +89,56 @@
     if (state.theme === 'auto') applyTheme();
   }
 
-  /* ---------- 즐겨찾기 ---------- */
+  /* ---------- 즐겨찾기 (localStorage['tide_favs'] = JSON 배열) ---------- */
   function loadFavs() {
+    var list = [];
+    var raw = lsGet(FAV_KEY);
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (Object.prototype.toString.call(parsed) === '[object Array]') list = parsed;
+      } catch (e) { list = []; }
+    }
+    var set = {};
+    for (var i = 0; i < list.length; i++) set[String(list[i])] = true;
+    for (var j = 0; j < DATA.harbors.length; j++) {
+      var id = DATA.harbors[j].id;
+      /* 예전 버전 개별 키(tide_fav_<id>)가 남아 있으면 읽기만 해서 합쳐 둔다 (저장은 탭할 때만) */
+      if (!set[id] && lsGet('tide_fav_' + id) === '1') set[id] = true;
+      state.favs[id] = !!set[id];
+    }
+  }
+  function favIdList() {
+    var out = [];
     for (var i = 0; i < DATA.harbors.length; i++) {
       var id = DATA.harbors[i].id;
-      state.favs[id] = (lsGet('tide_fav_' + id) === '1');
+      if (state.favs[id]) out.push(id);
     }
+    return out;
+  }
+  function saveFavs() {
+    lsSet(FAV_KEY, JSON.stringify(favIdList()));
+  }
+  function favCount() {
+    var n = 0;
+    for (var i = 0; i < DATA.harbors.length; i++) if (state.favs[DATA.harbors[i].id]) n++;
+    return n;
   }
   function toggleFav(id) {
     var next = !state.favs[id];
     state.favs[id] = next;
-    if (next) lsSet('tide_fav_' + id, '1');
-    else lsDel('tide_fav_' + id);
+    saveFavs();
+    if (state.sea === 'fav') {
+      var list = filteredHarbors();
+      if (!next && state.currentId === id && list.length) {
+        state.currentId = list[0].id;
+        ssSet('tide_last', state.currentId);
+      }
+    }
     renderHero();
+    renderCards(getHarbor(state.currentId));
     renderOthers();
+    renderTabs();
   }
 
   /* ---------- 초성 검색 ---------- */
@@ -120,12 +162,13 @@
   }
   function matchHarbor(h, q) {
     if (!q) return true;
+    if (q === '항') return true;             /* '항' 한 글자는 전체 항구 */
     /* 끝의 '항'은 떼고 비교: '포항' 검색이 목포항·후포항에 걸리지 않게 */
     var plainName = h.name.replace(/\s*항$/, '');
     var hay = (plainName + ' ' + h.short + ' ' + (h.region || '') + ' ' + h.sea).toLowerCase().replace(/\s+/g, '');
     if (hay.indexOf(q) >= 0) return true;
     if (isChosungQuery(q)) {
-      var parts = (h.name + ' ' + (h.region || '') + ' ' + h.sea).split(/\s+/);
+      var parts = (h.name + ' ' + (h.region || '') + ' ' + h.sea + ' ' + h.short).split(/\s+/);
       for (var i = 0; i < parts.length; i++) {
         if (chosungOf(parts[i]).indexOf(q) >= 0) return true;
       }
@@ -133,14 +176,31 @@
     }
     return false;
   }
+  function matchList(q) {
+    var res = [];
+    for (var i = 0; i < DATA.harbors.length; i++) {
+      if (matchHarbor(DATA.harbors[i], q)) res.push(DATA.harbors[i]);
+    }
+    /* 즐겨찾기 상단 정렬 (원래 순서 유지) */
+    var favs = [], rest = [];
+    for (var k = 0; k < res.length; k++) {
+      if (state.favs[res[k].id]) favs.push(res[k]);
+      else rest.push(res[k]);
+    }
+    return favs.concat(rest);
+  }
   function filteredHarbors() {
     var q = state.query.toLowerCase().replace(/\s+/g, '');
+    /* 검색 중에는 해역 탭과 상관없이 전국 35곳에서 찾는다 */
+    if (q) return matchList(q);
     var list = [];
     for (var i = 0; i < DATA.harbors.length; i++) {
       var h = DATA.harbors[i];
-      /* 검색 중에는 해역 탭과 상관없이 전국 19곳에서 찾는다 */
-      if (!q && state.sea !== 'all' && h.sea !== state.sea) continue;
-      if (q && !matchHarbor(h, q)) continue;
+      if (state.sea === 'fav') {
+        if (state.favs[h.id]) list.push(h);
+        continue;
+      }
+      if (state.sea !== 'all' && h.sea !== state.sea) continue;
       list.push(h);
     }
     /* 즐겨찾기 상단 정렬 (원래 순서 유지) */
@@ -152,17 +212,37 @@
     return favs.concat(rest);
   }
 
-  /* ---------- 날씨 자동 이모지 ---------- */
+  /* ---------- 날씨 이모지 ---------- */
   function weatherEmoji(w) {
     var s = String(w || '');
     if (s.indexOf('눈') >= 0) return '🌨️';
     if (s.indexOf('소나기') >= 0) return '🌧️';
     if (s.indexOf('비') >= 0) return '🌧️';
+    if (s.indexOf('뇌우') >= 0) return '⛈️';
+    if (s.indexOf('안개') >= 0) return '🌫️';
     if (s.indexOf('강풍') >= 0 || s.indexOf('풍랑') >= 0) return '🌬️';
     if (s.indexOf('구름') >= 0) return '⛅';
     if (s.indexOf('흐림') >= 0 || s.indexOf('흐리') >= 0) return '☁️';
     if (s.indexOf('맑') >= 0) return '☀️';
     return '🌤️';
+  }
+  function emojiCode(code, night) {
+    if (code === 0 || code === 1) return night ? '🌙' : '☀️';
+    if (code === 2) return night ? '☁️' : '⛅';
+    if (code === 3) return '☁️';
+    if (code === 45 || code === 48) return '🌫️';
+    if (code >= 51 && code <= 67) return '🌧️';
+    if (code >= 71 && code <= 77) return '🌨️';
+    if (code >= 80 && code <= 82) return '🌧️';
+    if (code === 85 || code === 86) return '🌨️';
+    if (code >= 95) return '⛈️';
+    return '🌤️';
+  }
+  function hourNum(t) { var p = String(t || '').split(':'); return (parseInt(p[0], 10) || 0) + (parseInt(p[1], 10) || 0) / 60; }
+  function isNightHour(hour, sunrise, sunset) {
+    var r = hourNum(sunrise), s = hourNum(sunset);
+    if (!r || !s) return hour < 6 || hour >= 19;
+    return hour < r || hour >= s;
   }
 
   /* ---------- 서울 시간 ---------- */
@@ -335,7 +415,7 @@
     var on = !!state.favs[h.id];
     var fav = E('button', 'fav' + (on ? ' is-on' : ''));
     fav.type = 'button';
-    fav.textContent = '★';
+    fav.textContent = on ? '★' : '☆';
     fav.setAttribute('aria-label', (on ? '즐겨찾기 해제: ' : '즐겨찾기 추가: ') + h.name);
     fav.setAttribute('aria-pressed', on ? 'true' : 'false');
     fav.addEventListener('click', function () { toggleFav(h.id); });
@@ -349,7 +429,6 @@
 
     var badges = E('div', 'badges');
     badges.appendChild(E('span', 'badge badge-sea', h.sea + ' · ' + h.cho));
-    badges.appendChild(E('span', 'badge badge-ref', '연동 준비중'));
     info.appendChild(badges);
 
     var nameRow = E('div', 'name-row');
@@ -357,19 +436,87 @@
     nameRow.appendChild(buildFavBtn(h));
     info.appendChild(nameRow);
 
-    info.appendChild(E('div', 'sun-row pending-sub', h.note || '12/30 수치 연동 준비중'));
+    info.appendChild(E('div', 'sun-row pending-sub', h.note || '수치 준비중'));
     head.appendChild(info);
     frag.appendChild(head);
 
     var box = E('div', 'pending');
     box.appendChild(E('div', 'pending-ico', '🌊'));
-    box.appendChild(E('p', 'pending-t', h.name + ' 물때는 아직 연동 전이에요'));
-    box.appendChild(E('p', 'pending-s', '가까운 국립해양조사원 관측소 기준으로 12/30 물때·날씨를 조회해 채워 드릴 수 있어요.'));
+    box.appendChild(E('p', 'pending-t', h.name + ' 물때는 아직 준비 중이에요'));
     var a = E('a', 'ask-btn', '쿠로에게 ' + h.short + ' 물때 조회 요청');
     a.setAttribute('href', 'prompt:전국 물때 · 날씨 미니앱에 ' + h.name + ' 물때도 추가해 줘');
     box.appendChild(a);
     frag.appendChild(box);
     return frag;
+  }
+
+  function buildScoreRow(h) {
+    var sc = h.score || {};
+    var row = E('div', 'score-row');
+    var badge = E('span', 'score-badge sc-' + (sc.level || 'normal'));
+    badge.appendChild(E('span', 'score-k', '출조 지수'));
+    badge.appendChild(E('span', 'score-v', sc.label || '보통'));
+    row.appendChild(badge);
+    if (sc.detail) row.appendChild(E('span', 'score-detail', sc.detail));
+    return row;
+  }
+
+  function buildHoursSection(h) {
+    var sec = E('section', 'sub-sec');
+    sec.setAttribute('aria-label', '시간대별 해황');
+    var title = E('h3', 'sec-title', '시간대별 해황');
+    title.appendChild(E('span', 'sec-sub', ' 3시간 간격 · 기온·파고·풍속·풍향'));
+    sec.appendChild(title);
+
+    var strip = E('div', 'hours-strip');
+    var hrs = h.hours || [];
+    var now = kstNow();
+    var nowHour = Math.floor(now.minutes / 60);
+    var isToday = (now.dateStr === DATA.date);
+    for (var i = 0; i < hrs.length; i++) {
+      var x = hrs[i];
+      var hh = parseInt(x.h, 10) || 0;
+      var night = isNightHour(hh, h.sunrise, h.sunset);
+      var it = E('div', 'hr-item');
+      if (isToday && ((nowHour >= hh && nowHour < hh + 3) || (hh === 21 && nowHour >= 21))) it.className += ' is-now';
+      it.appendChild(E('span', 'hr-h', x.h + '시'));
+      it.appendChild(E('span', 'hr-ico', emojiCode(x.code, night)));
+      it.appendChild(E('span', 'hr-t', (x.t === null || x.t === undefined ? '-' : x.t + '℃')));
+      it.appendChild(E('span', 'hr-wave', (x.wave === null || x.wave === undefined ? '파고 -' : '파고 ' + x.wave.toFixed(1) + 'm')));
+      it.appendChild(E('span', 'hr-wind', (x.ws === null || x.ws === undefined ? '풍속 -' : '풍속 ' + Math.round(x.ws) + 'm/s')));
+      it.appendChild(E('span', 'hr-dir', x.wd || ''));
+      strip.appendChild(it);
+    }
+    sec.appendChild(strip);
+    return sec;
+  }
+
+  function buildWeekSection(h) {
+    var sec = E('section', 'sub-sec');
+    sec.setAttribute('aria-label', '주간 7일');
+    var title = E('h3', 'sec-title', '주간 7일');
+    title.appendChild(E('span', 'sec-sub', ' 날씨 · 기온 · 파고 · 수온 · 물때'));
+    sec.appendChild(title);
+
+    var strip = E('div', 'week-strip');
+    var days = h.days || [];
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
+      var it = E('div', 'dy-item' + (i === 0 ? ' is-day1' : ''));
+      var top = E('span', 'dy-date');
+      top.appendChild(E('span', 'dy-d', d.label));
+      top.appendChild(E('span', 'dy-wd', d.wd + (i === 0 ? ' · 출조일' : '')));
+      it.appendChild(top);
+      it.appendChild(E('span', 'dy-ico', emojiCode(d.code, false)));
+      it.appendChild(E('span', 'dy-t', d.tmin + '° / ' + d.tmax + '°'));
+      it.appendChild(E('span', 'dy-wave', '파고 ' + (d.wave === null || d.wave === undefined ? '-' : d.wave.toFixed(1) + 'm')));
+      it.appendChild(E('span', 'dy-wt', '수온 ' + (d.water === null || d.water === undefined ? '-' : d.water.toFixed(1) + '℃')));
+      var m = (d.mul !== null && d.mul !== undefined && d.mul !== '') ? String(d.mul) : '-';
+      it.appendChild(E('span', 'dy-mul', m));
+      strip.appendChild(it);
+    }
+    sec.appendChild(strip);
+    return sec;
   }
 
   function renderHero() {
@@ -399,7 +546,7 @@
       head.appendChild(info);
 
       var tideBox = E('div', 'tide-box');
-      tideBox.appendChild(E('div', 'tide-mul', h.mul + '물'));
+      tideBox.appendChild(E('div', 'tide-mul', mulText(h.mul)));
       tideBox.appendChild(E('div', 'tide-cha', '조차 ' + h.cha + 'cm'));
       head.appendChild(tideBox);
       hero.appendChild(head);
@@ -408,11 +555,15 @@
         '☀️ ' + h.sunrise + ' · 🌙 ' + h.sunset + ' · ' + weatherEmoji(h.weather) + ' ' + h.weather);
       hero.appendChild(sun);
 
-      /* 물때 곡선 + 4칸 극값 칩 */
+      /* 출조 지수 배지 + 기준 한 줄 */
+      hero.appendChild(buildScoreRow(h));
+      if (DATA.scoreRule) hero.appendChild(E('div', 'score-rule', '기준: ' + DATA.scoreRule));
+
+      /* 물때 곡선 + 극값 칩 */
       var curveWrap = E('div', 'curve-wrap');
       curveWrap.appendChild(buildCurveSvg(h));
 
-      var chips = E('div', 'chips');
+      var chips = E('div', 'chips' + (h.extremes.length === 3 ? ' c3' : ''));
       for (var i = 0; i < h.extremes.length; i++) {
         var x = h.extremes[i];
         var chip = E('div', 'chip ' + x.type);
@@ -450,6 +601,10 @@
       sum.appendChild(E('span', 'sum-k', '한줄 요약'));
       sum.appendChild(document.createTextNode(' - ' + h.summary));
       hero.appendChild(sum);
+
+      /* 시간대별 해황 · 주간 7일 */
+      hero.appendChild(buildHoursSection(h));
+      hero.appendChild(buildWeekSection(h));
     }
 
     if (state.animate) {
@@ -471,10 +626,8 @@
     warnTitle.textContent = '오늘 주의사항';
     recTitle.textContent = '오늘 낚시 추천';
     if (!h.verified) {
-      var ws = E('span', 'sub', '(일반 안내)');
-      var rs = E('span', 'sub', '(일반 안내)');
-      warnTitle.appendChild(ws);
-      recTitle.appendChild(rs);
+      warnTitle.appendChild(E('span', 'sub', '(일반 안내)'));
+      recTitle.appendChild(E('span', 'sub', '(일반 안내)'));
     }
 
     warnList.textContent = '';
@@ -500,12 +653,12 @@
       var b = E('button', 'o-card' + (h.id === state.currentId ? ' is-cur' : ''));
       b.type = 'button';
       b.setAttribute('data-id', h.id);
-      b.setAttribute('aria-label', h.name + (h.verified ? ' ' + h.mul + '물 조차 ' + h.cha + 'cm' : ' 연동 준비중'));
+      b.setAttribute('aria-label', h.name + (h.verified ? ' ' + mulText(h.mul) + ' 조차 ' + h.cha + 'cm' : ' 준비중'));
 
       var top = E('div', 'o-top');
       top.appendChild(E('span', 'o-sea', h.sea));
       top.appendChild(E('span', 'o-sep', '·'));
-      top.appendChild(E('span', 'o-mul' + (h.verified ? '' : ' pending-mul'), h.verified ? h.mul + '물' : '연동전'));
+      top.appendChild(E('span', 'o-mul' + (h.verified ? '' : ' pending-mul'), h.verified ? mulText(h.mul) : '준비중'));
       b.appendChild(top);
 
       var bot = E('div', 'o-bot');
@@ -514,7 +667,7 @@
       bot.appendChild(E('span', 'o-name', (state.favs[h.id] ? '★ ' : '') + h.short));
       b.appendChild(bot);
 
-      var meta = E('div', 'o-meta', h.verified ? ('조차 ' + h.cha + 'cm · ' + h.water) : '연동 준비중');
+      var meta = E('div', 'o-meta', h.verified ? ('조차 ' + h.cha + 'cm · ' + h.water) : '준비중');
       b.appendChild(meta);
 
       (function (id) {
@@ -524,55 +677,76 @@
     }
 
     var noRes = $('noResult');
-    if (noRes) noRes.hidden = !(searching && list.length === 0);
-  }
-
-  /* ---------- 항구 선택 · 해역 탭 · 검색 ---------- */
-  function selectHarbor(id, doScroll) {
-    if (state.currentId === id && !doScroll) {
-      renderOthers();
-      return;
-    }
-    state.currentId = id;
-    ssSet('tide_last', id);
-    state.animate = true;
-    renderHero();
-    renderCards(getHarbor(id));
-    renderOthers();
-    if (doScroll) {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      catch (e) { window.scrollTo(0, 0); }
+    var noTxt = $('noResultTxt');
+    var noAsk = $('noResultAsk');
+    var emptyFav = (!searching && state.sea === 'fav' && list.length === 0);
+    if (noRes) noRes.hidden = !(emptyFav || (searching && list.length === 0));
+    if (emptyFav) {
+      if (noTxt) noTxt.textContent = '아직 즐겨찾기한 항구가 없어요. 항구 이름 옆 ☆를 눌러 추가해 보세요.';
+      if (noAsk) noAsk.hidden = true;
+    } else if (searching && list.length === 0) {
+      if (noTxt) noTxt.textContent = '검색 결과가 없어요.';
+      if (noAsk) noAsk.hidden = false;
     }
   }
 
-  function setSea(sea) {
-    state.sea = sea;
-    ssSet('tide_sea', sea);
-    var tabs = $('seaTabs');
-    if (tabs) {
-      var btns = tabs.getElementsByClassName('tab');
-      for (var i = 0; i < btns.length; i++) {
-        var on = btns[i].getAttribute('data-sea') === sea;
-        btns[i].classList.toggle('is-on', on);
-        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
+  /* ---------- 검색 드롭다운 ---------- */
+  function closeDrop() {
+    var drop = $('searchDrop');
+    if (drop) { drop.hidden = true; drop.textContent = ''; }
+    state.dropIds = [];
+    var inp = $('searchInput');
+    if (inp) inp.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderSearchDrop() {
+    var drop = $('searchDrop');
+    if (!drop) return;
+    var q = state.query.replace(/\s+/g, '');
+    drop.textContent = '';
+    state.dropIds = [];
+    if (!q) { drop.hidden = true; return; }
+
+    var list = matchList(state.query.toLowerCase().replace(/\s+/g, ''));
+    if (!list.length) { drop.hidden = true; return; }
+
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var it = E('button', 'sd-item' + (h.id === state.currentId ? ' is-cur' : ''));
+      it.type = 'button';
+      it.setAttribute('role', 'option');
+      it.setAttribute('data-id', h.id);
+      it.appendChild(E('span', 'sd-sea', h.sea));
+      var main = E('span', 'sd-main');
+      main.appendChild(E('span', 'sd-name', (state.favs[h.id] ? '★ ' : '') + h.name));
+      var sub = h.region + ' · ' + mulText(h.mul) + ' · 조차 ' + h.cha + 'cm';
+      if (h.score && h.score.label) sub += ' · ' + h.score.label;
+      main.appendChild(E('span', 'sd-sub', sub));
+      it.appendChild(main);
+      it.appendChild(E('span', 'sd-go', '›'));
+      (function (id) {
+        it.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          pickSearchResult(id);
+        });
+      })(h.id);
+      drop.appendChild(it);
+      state.dropIds.push(h.id);
     }
-    var list = filteredHarbors();
-    var cur = getHarbor(state.currentId);
-    var needHero = false;
-    if (sea !== 'all' && cur.sea !== sea && list.length) {
-      state.currentId = list[0].id;
-      ssSet('tide_last', state.currentId);
-      needHero = true;
-      state.animate = true;
-    }
-    renderHero();
-    renderCards(getHarbor(state.currentId));
-    renderOthers();
-    if (needHero) {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      catch (e) { window.scrollTo(0, 0); }
-    }
+    drop.hidden = false;
+    var inp = $('searchInput');
+    if (inp) inp.setAttribute('aria-expanded', 'true');
+  }
+
+  function pickSearchResult(id) {
+    var inp = $('searchInput');
+    if (inp) { inp.value = ''; inp.blur(); }
+    state.query = '';
+    var clearBtn = $('searchClear');
+    if (clearBtn) clearBtn.hidden = true;
+    closeDrop();
+    selectHarbor(id, true);
   }
 
   function onSearchInput() {
@@ -591,7 +765,20 @@
       renderHero();
       renderCards(list[0]);
     }
+    renderSearchDrop();
     renderOthers();
+  }
+
+  function onSearchKey(ev) {
+    var k = ev.key;
+    if (k === 'Enter') {
+      if (state.dropIds.length) {
+        ev.preventDefault();
+        pickSearchResult(state.dropIds[0]);
+      }
+    } else if (k === 'Escape') {
+      closeDrop();
+    }
   }
 
   function clearSearch() {
@@ -600,8 +787,73 @@
     state.query = '';
     var clearBtn = $('searchClear');
     if (clearBtn) clearBtn.hidden = true;
+    closeDrop();
     renderOthers();
     if (inp) { try { inp.focus(); } catch (e) {} }
+  }
+
+  /* ---------- 항구 선택 · 해역 탭 ---------- */
+  function selectHarbor(id, doScroll) {
+    if (state.currentId === id && !doScroll) {
+      renderOthers();
+      return;
+    }
+    state.currentId = id;
+    ssSet('tide_last', id);
+    state.animate = true;
+    renderHero();
+    renderCards(getHarbor(id));
+    renderOthers();
+    if (doScroll) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    }
+  }
+
+  function renderTabs() {
+    var tabs = $('seaTabs');
+    if (!tabs) return;
+    var btns = tabs.getElementsByClassName('tab');
+    var n = favCount();
+    for (var i = 0; i < btns.length; i++) {
+      var sea = btns[i].getAttribute('data-sea');
+      var on = sea === state.sea;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (sea === 'fav') {
+        btns[i].textContent = '⭐ 즐겨찾기' + (n ? ' ' + n : '');
+        btns[i].setAttribute('aria-label', '즐겨찾기한 항구 보기 (' + n + '곳)');
+      }
+    }
+  }
+
+  function setSea(sea) {
+    state.sea = sea;
+    ssSet('tide_sea', sea);
+    var list = filteredHarbors();
+    var cur = getHarbor(state.currentId);
+    var needHero = false;
+    if (sea === 'fav') {
+      if (!state.favs[cur.id] && list.length) {
+        state.currentId = list[0].id;
+        ssSet('tide_last', state.currentId);
+        needHero = true;
+        state.animate = true;
+      }
+    } else if (sea !== 'all' && cur.sea !== sea && list.length) {
+      state.currentId = list[0].id;
+      ssSet('tide_last', state.currentId);
+      needHero = true;
+      state.animate = true;
+    }
+    renderTabs();
+    renderHero();
+    renderCards(getHarbor(state.currentId));
+    renderOthers();
+    if (needHero) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    }
   }
 
   /* ---------- 현재 시각 마커 갱신 (60초마다, setTimeout 재귀) ---------- */
@@ -619,6 +871,12 @@
     var lTxt = $('lunarTxt');
     if (dTxt) dTxt.textContent = DATA.dateLabel;
     if (lTxt) lTxt.textContent = DATA.lunar;
+
+    /* 하단 출처 */
+    var foot = $('footNote');
+    if (foot) {
+      foot.textContent = (DATA.sourceLabel || '국립해양조사원 · 기상청 기준') + ' · ' + (DATA.updatedLabel || '');
+    }
 
     /* 테마 */
     state.theme = normTheme(lsGet('tide_theme'));
@@ -639,7 +897,7 @@
       }
     }
     var sea = ssGet('tide_sea');
-    if (sea === 'all' || sea === '동해' || sea === '서해' || sea === '남해') state.sea = sea;
+    if (sea === 'all' || sea === '동해' || sea === '서해' || sea === '남해' || sea === '제주' || sea === 'fav') state.sea = sea;
 
     /* 해역 탭 */
     var tabs = $('seaTabs');
@@ -650,19 +908,24 @@
         if (!t || t === tabs) return;
         setSea(t.getAttribute('data-sea'));
       });
-      var btns = tabs.getElementsByClassName('tab');
-      for (var b = 0; b < btns.length; b++) {
-        var on = btns[b].getAttribute('data-sea') === state.sea;
-        btns[b].classList.toggle('is-on', on);
-        btns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
     }
+    renderTabs();
 
     /* 검색 */
     var inp = $('searchInput');
-    if (inp) inp.addEventListener('input', onSearchInput);
+    if (inp) {
+      inp.addEventListener('input', onSearchInput);
+      inp.addEventListener('keydown', onSearchKey);
+      inp.addEventListener('focus', function () { if (state.query.replace(/\s+/g, '')) renderSearchDrop(); });
+    }
     var clearBtn = $('searchClear');
     if (clearBtn) clearBtn.addEventListener('click', clearSearch);
+
+    /* 바깥 터치 시 드롭다운 닫기 */
+    document.addEventListener('click', function (ev) {
+      var wrap = $('searchWrap');
+      if (wrap && !wrap.contains(ev.target)) closeDrop();
+    });
 
     /* 첫 렌더 */
     renderHero();

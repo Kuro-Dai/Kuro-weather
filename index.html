@@ -34,10 +34,13 @@
     </div>
   </header>
 
-  <div class="search-box">
-    <span class="search-ico" aria-hidden="true">🔍</span>
-    <input id="searchInput" type="search" placeholder="지역 · 항구 검색 (예: 거제, 포항, 태안, 여수)" aria-label="지역 · 항구 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button type="button" id="searchClear" class="search-clear" hidden aria-label="검색어 지우기">✕</button>
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-box">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input id="searchInput" type="search" placeholder="지역 · 항구 검색 (예: 거제, 부산, 제주, 태안)" aria-label="지역 · 항구 검색" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="searchDrop">
+      <button type="button" id="searchClear" class="search-clear" hidden aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="search-drop" id="searchDrop" role="listbox" aria-label="검색 결과" hidden></div>
   </div>
 
   <nav class="tabs" id="seaTabs" aria-label="해역 선택">
@@ -45,6 +48,8 @@
     <button type="button" class="tab" data-sea="동해" aria-pressed="false">동해</button>
     <button type="button" class="tab" data-sea="서해" aria-pressed="false">서해</button>
     <button type="button" class="tab" data-sea="남해" aria-pressed="false">남해</button>
+    <button type="button" class="tab" data-sea="제주" aria-pressed="false">제주</button>
+    <button type="button" class="tab tab-fav" data-sea="fav" aria-pressed="false">⭐ 즐겨찾기</button>
   </nav>
 
   <main>
@@ -64,8 +69,8 @@
       <h3 class="others-title">다른 항구 <span class="others-sub">(검색하거나 옆으로 넘겨보기)</span></h3>
       <div class="other-grid" id="otherList"></div>
       <div class="no-result" id="noResult" hidden>
-        <p>검색 결과가 없어요.</p>
-        <a class="ask-btn" href="prompt:전국 물때 · 날씨 미니앱에 다른 항구 물때도 추가해 줘">쿠로에게 다른 항구 추가 요청하기</a>
+        <p id="noResultTxt">검색 결과가 없어요.</p>
+        <a class="ask-btn" id="noResultAsk" href="prompt:전국 물때 · 날씨 미니앱에 다른 항구 물때도 추가해 줘">쿠로에게 다른 항구 추가 요청하기</a>
       </div>
     </section>
   </main>
