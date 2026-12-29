@@ -215,6 +215,7 @@
     var ext = [{ m: first.m - (second.m - first.m), cm: second.cm }].concat(ex, [{ m: last.m + (last.m - prev.m), cm: prev.cm }]);
 
     function tideAt(m) {
+      if (m <= ext[0].m) return ext[0].cm;
       for (var k = 0; k < ext.length - 1; k++) {
         var a = ext[k], b = ext[k + 1];
         if (m >= a.m && m <= b.m) {
@@ -222,7 +223,7 @@
           return a.cm + (b.cm - a.cm) * (1 - Math.cos(Math.PI * u)) / 2;
         }
       }
-      return ex[ex.length - 1].cm;
+      return ext[ext.length - 1].cm;
     }
 
     var svg = svgEl('svg', {
