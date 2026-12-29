@@ -700,11 +700,20 @@
     }
 
     if (state.animate) {
-      hero.classList.remove('swap', 'swap-next', 'swap-prev');
+      hero.classList.remove('swap', 'swap-next', 'swap-prev', 'is-dragging', 'is-settling');
+      hero.style.removeProperty('--drag-x');
       void hero.offsetWidth;
       if (state.animate === 'next') hero.classList.add('swap-next');
       else if (state.animate === 'prev') hero.classList.add('swap-prev');
       else hero.classList.add('swap');
+      if (state.animate === 'next' || state.animate === 'prev') {
+        var cnt = hero.querySelector('.deck-count');
+        if (cnt) {
+          cnt.classList.remove('is-flash');
+          void cnt.offsetWidth;
+          cnt.classList.add('is-flash');
+        }
+      }
       state.animate = false;
     }
   }
@@ -997,7 +1006,8 @@
     swipe.dx = dx;
     var hero = $('hero');
     if (hero) {
-      var off = Math.max(-26, Math.min(26, dx * 0.3));
+      hero.classList.remove('is-settling', 'swap', 'swap-next', 'swap-prev');
+      var off = Math.max(-72, Math.min(72, dx * 0.55));
       hero.style.setProperty('--drag-x', off.toFixed(1) + 'px');
       hero.classList.add('is-dragging');
     }
@@ -1009,12 +1019,22 @@
     var axis = swipe.axis;
     swipe = null;
     var hero = $('hero');
-    if (hero) {
-      hero.classList.remove('is-dragging');
-      hero.style.removeProperty('--drag-x');
-    }
-    if (axis === 'x' && Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO) {
+    var willSwitch = (axis === 'x' && Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO);
+    if (willSwitch) {
+      if (hero) {
+        hero.classList.remove('is-dragging', 'is-settling');
+        hero.style.removeProperty('--drag-x');
+      }
       stepDeck(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (hero && hero.classList.contains('is-dragging')) {
+      hero.classList.remove('is-dragging');
+      hero.classList.add('is-settling');
+      hero.style.removeProperty('--drag-x');
+      window.setTimeout(function () {
+        if (hero) hero.classList.remove('is-settling');
+      }, 240);
     }
   }
 
