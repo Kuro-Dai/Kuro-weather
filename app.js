@@ -12,6 +12,7 @@
   var ATLAS_W = 448, ATLAS_H = 164;
   var SPRITE_S = 0.52;                  /* 아틀라스 → 도트 물고기 표시 배율 (세로 18~20px) */
   var FAV_KEY = 'tide_favs';            /* 즐겨찾기: JSON 배열 하나만 저장, 탭할 때만 write */
+  var DROP_LIMIT = 20;                  /* 검색 드롭다운 최대 표시 건수 (전국 100곳에서도 매끄럽게) */
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -191,7 +192,7 @@
   }
   function filteredHarbors() {
     var q = state.query.toLowerCase().replace(/\s+/g, '');
-    /* 검색 중에는 해역 탭과 상관없이 전국 35곳에서 찾는다 */
+    /* 검색 중에는 해역 탭과 상관없이 전국 전체 항구에서 찾는다 */
     if (q) return matchList(q);
     var list = [];
     for (var i = 0; i < DATA.harbors.length; i++) {
@@ -709,9 +710,11 @@
 
     var list = matchList(state.query.toLowerCase().replace(/\s+/g, ''));
     if (!list.length) { drop.hidden = true; return; }
+    var total = list.length;
+    var shown = list.slice(0, DROP_LIMIT);
 
-    for (var i = 0; i < list.length; i++) {
-      var h = list[i];
+    for (var i = 0; i < shown.length; i++) {
+      var h = shown[i];
       var it = E('button', 'sd-item' + (h.id === state.currentId ? ' is-cur' : ''));
       it.type = 'button';
       it.setAttribute('role', 'option');
@@ -733,6 +736,9 @@
       })(h.id);
       drop.appendChild(it);
       state.dropIds.push(h.id);
+    }
+    if (total > DROP_LIMIT) {
+      drop.appendChild(E('div', 'sd-more', '총 ' + total + '건 중 상위 ' + DROP_LIMIT + '건 표시 — 검색어를 더 입력해 좁혀보세요'));
     }
     drop.hidden = false;
     var inp = $('searchInput');

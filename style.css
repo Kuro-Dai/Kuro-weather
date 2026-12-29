@@ -574,6 +574,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-overflow: ellipsis;
 }
 .sd-go { flex: 0 0 auto; color: var(--o-meta); font-size: 19px; line-height: 1; font-weight: 700; padding-right: 2px; }
+.sd-more {
+  margin-top: 4px;
+  padding: 8px 10px 6px;
+  border-top: 1px dashed var(--sd-br);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--o-meta);
+  text-align: center;
+}
 
 /* ===================== 해역 탭 (전체/동해/서해/남해/제주/⭐) ===================== */
 .tabs {
