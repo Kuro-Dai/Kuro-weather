@@ -1,6 +1,7 @@
 /* 전국 물때 · 날씨 — app.js
  * 검색 드롭다운(실시간) · 해역 탭(전체/동해/서해/남해/제주/⭐) · 즐겨찾기 ★ (localStorage 'tide_favs')
  * 출조 지수 · 시간대별 해황(3시간) · 주간 7일 · SVG 코사인 물때 곡선 · 테마(자동/다크/파스텔)
+ * 스와이프 덱: 현재 덱(해역 탭 전체 또는 검색 결과 고정)을 좌우 스와이프·‹ › 로 넘김 (양끝 순환)
  */
 (function () {
   'use strict';
@@ -12,7 +13,9 @@
   var ATLAS_W = 448, ATLAS_H = 164;
   var SPRITE_S = 0.52;                  /* 아틀라스 → 도트 물고기 표시 배율 (세로 18~20px) */
   var FAV_KEY = 'tide_favs';            /* 즐겨찾기: JSON 배열 하나만 저장, 탭할 때만 write */
-  var DROP_LIMIT = 20;                  /* 검색 드롭다운 최대 표시 건수 (전국 138곳에서도 매끄럽게) */
+  var DROP_LIMIT = 20;                  /* 검색 드롭다운 최대 표시 건수 (전국 160곳에서도 매끄럽게) */
+  var SWIPE_MIN = 45;                   /* 스와이프 인정 최소 수평 이동(px) */
+  var SWIPE_RATIO = 1.3;                /* 수평 > 수직 × 1.3 일 때만 덱 넘김 */
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -23,6 +26,8 @@
     currentId: DATA.harbors[0].id,
     favs: {},
     dropIds: [],
+    deckIds: null,                      /* 검색 결과를 고르면 그 결과 리스트가 고정 덱이 된다 */
+    deckLabel: '',                      /* 고정 검색 덱 라벨 (예: '거제') */
     animate: false
   };
 
@@ -130,7 +135,10 @@
     state.favs[id] = next;
     saveFavs();
     if (state.sea === 'fav') {
-      var list = filteredHarbors();
+      /* 즐겨찾기 탭에서는 고정 검색 덱을 풀고 즐겨찾기 목록을 다시 덱으로 삼는다 */
+      state.deckIds = null;
+      state.deckLabel = '';
+      var list = tabList();
       if (!next && state.currentId === id && list.length) {
         state.currentId = list[0].id;
         ssSet('tide_last', state.currentId);
@@ -196,10 +204,10 @@
     }
     return favs.concat(rest);
   }
-  function filteredHarbors() {
-    var q = state.query.toLowerCase().replace(/\s+/g, '');
-    /* 검색 중에는 해역 탭과 상관없이 전국 전체 항구에서 찾는다 */
-    if (q) return matchList(q);
+  function normQ(q) { return String(q || '').toLowerCase().replace(/\s+/g, ''); }
+
+  /* 해역 탭 기본 덱 (검색어 무시, 즐겨찾기 상단 정렬 · 원래 순서 유지) */
+  function tabList() {
     var list = [];
     for (var i = 0; i < DATA.harbors.length; i++) {
       var h = DATA.harbors[i];
@@ -210,7 +218,6 @@
       if (state.sea !== 'all' && h.sea !== state.sea) continue;
       list.push(h);
     }
-    /* 즐겨찾기 상단 정렬 (원래 순서 유지) */
     var favs = [], rest = [];
     for (var k = 0; k < list.length; k++) {
       if (state.favs[list[k].id]) favs.push(list[k]);
@@ -218,6 +225,29 @@
     }
     return favs.concat(rest);
   }
+
+  /* 현재 스와이프 덱: 고정 검색 덱(검색 결과를 골랐을 때) → 해역 탭 전체
+     검색어를 입력 중이기만 할 때는 덱을 바꾸지 않는다(고르면 그 결과 리스트로 고정) */
+  function currentDeck() {
+    if (state.deckIds) {
+      var out = [];
+      for (var i = 0; i < state.deckIds.length; i++) {
+        for (var j = 0; j < DATA.harbors.length; j++) {
+          if (DATA.harbors[j].id === state.deckIds[i]) { out.push(DATA.harbors[j]); break; }
+        }
+      }
+      return out;
+    }
+    return tabList();
+  }
+
+  function deckLabelText() {
+    if (state.deckIds) return state.deckLabel;
+    if (state.sea === 'all') return '전체';
+    if (state.sea === 'fav') return '⭐ 즐겨찾기';
+    return state.sea;
+  }
+
 
   /* ---------- 날씨 이모지 ---------- */
   function weatherEmoji(w) {
@@ -526,12 +556,67 @@
     return sec;
   }
 
+  /* ---------- 스와이프 덱 내비게이션 바 (‹ · 전체 · 1 / 160 · ›) ---------- */
+  function deckPos() {
+    var deck = currentDeck();
+    var idx = -1;
+    for (var i = 0; i < deck.length; i++) {
+      if (deck[i].id === state.currentId) { idx = i; break; }
+    }
+    return { deck: deck, idx: idx, len: deck.length };
+  }
+
+  function buildDeckNav() {
+    var pos = deckPos();
+    var nav = E('div', 'deck-nav');
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', '항구 넘기기');
+
+    var prev = E('button', 'deck-btn deck-prev', '‹');
+    prev.type = 'button';
+    prev.setAttribute('aria-label', '이전 항구');
+    var next = E('button', 'deck-btn deck-next', '›');
+    next.type = 'button';
+    next.setAttribute('aria-label', '다음 항구');
+    if (pos.len < 1 || (pos.len === 1 && pos.idx >= 0)) { prev.disabled = true; next.disabled = true; }
+    prev.addEventListener('click', function (ev) { ev.stopPropagation(); stepDeck(-1); });
+    next.addEventListener('click', function (ev) { ev.stopPropagation(); stepDeck(1); });
+
+    var info = E('div', 'deck-info');
+    info.appendChild(E('span', 'deck-label', deckLabelText()));
+    info.appendChild(E('span', 'deck-dot', '·'));
+    var cur = pos.idx >= 0 ? String(pos.idx + 1) : '–';
+    info.appendChild(E('span', 'deck-count', cur + ' / ' + pos.len));
+
+    nav.appendChild(prev);
+    nav.appendChild(info);
+    nav.appendChild(next);
+    return nav;
+  }
+
+  /* 다음/이전 항구로 이동 (양끝 순환 wrap) */
+  function stepDeck(dir) {
+    var pos = deckPos();
+    if (pos.len < 1) return false;
+    var ni;
+    if (pos.idx < 0) ni = (dir > 0) ? 0 : pos.len - 1;
+    else ni = (pos.idx + dir + pos.len) % pos.len;
+    if (ni === pos.idx) return false;
+    state.currentId = pos.deck[ni].id;
+    ssSet('tide_last', state.currentId);
+    state.animate = (dir > 0) ? 'next' : 'prev';
+    renderHero();
+    renderCards(getHarbor(state.currentId));
+    return true;
+  }
+
   function renderHero() {
     var hero = $('hero');
     var h = getHarbor(state.currentId);
     if (!hero) return;
     hero.textContent = '';
     curveCtx = null;
+    hero.appendChild(buildDeckNav());
 
     if (!h.verified) {
       hero.appendChild(buildPendingHero(h));
@@ -615,9 +700,11 @@
     }
 
     if (state.animate) {
-      hero.classList.remove('swap');
+      hero.classList.remove('swap', 'swap-next', 'swap-prev');
       void hero.offsetWidth;
-      hero.classList.add('swap');
+      if (state.animate === 'next') hero.classList.add('swap-next');
+      else if (state.animate === 'prev') hero.classList.add('swap-prev');
+      else hero.classList.add('swap');
       state.animate = false;
     }
   }
@@ -646,52 +733,29 @@
     for (var j = 0; j < rec.length; j++) recList.appendChild(E('li', '', rec[j]));
   }
 
-  /* ---------- 다른 항구 카드 리스트 (가운데 정렬) ---------- */
+  /* ---------- 하단 안내 한 줄 · 빈 상태 안내 (구 '다른 항구' 스트립 대체) ---------- */
+  var HINT_DEFAULT = '카드를 좌우로 넘기거나 검색해서 다른 항구를 보세요';
+
   function renderOthers() {
-    var wrap = $('otherList');
-    if (!wrap) return;
-    var list = filteredHarbors();
-    wrap.textContent = '';
-    var searching = !!state.query.replace(/\s+/g, '');
-    wrap.classList.toggle('is-searching', searching);
-
-    for (var i = 0; i < list.length; i++) {
-      var h = list[i];
-      var b = E('button', 'o-card' + (h.id === state.currentId ? ' is-cur' : ''));
-      b.type = 'button';
-      b.setAttribute('data-id', h.id);
-      b.setAttribute('aria-label', h.name + (h.verified ? ' ' + mulText(h.mul) + ' 조차 ' + h.cha + 'cm' : ' 준비중'));
-
-      var top = E('div', 'o-top');
-      top.appendChild(E('span', 'o-sea', h.sea));
-      top.appendChild(E('span', 'o-sep', '·'));
-      top.appendChild(E('span', 'o-mul' + (h.verified ? '' : ' pending-mul'), h.verified ? mulText(h.mul) : '준비중'));
-      b.appendChild(top);
-
-      var bot = E('div', 'o-bot');
-      if (h.verified && h.fish && h.fish.length) bot.appendChild(fishIcon(h.fish[0].icon, true));
-      else bot.appendChild(E('span', 'o-wave', '🌊'));
-      bot.appendChild(E('span', 'o-name', (state.favs[h.id] ? '★ ' : '') + h.short));
-      b.appendChild(bot);
-
-      var meta = E('div', 'o-meta', h.verified ? ('조차 ' + h.cha + 'cm · ' + h.water) : '준비중');
-      b.appendChild(meta);
-
-      (function (id) {
-        b.addEventListener('click', function () { selectHarbor(id, true); });
-      })(h.id);
-      wrap.appendChild(b);
-    }
-
+    var hint = $('hintLine');
+    var searching = !!normQ(state.query);
+    var list = searching ? matchList(normQ(state.query)) : currentDeck();
     var noRes = $('noResult');
     var noTxt = $('noResultTxt');
     var noAsk = $('noResultAsk');
     var emptyFav = (!searching && state.sea === 'fav' && list.length === 0);
-    if (noRes) noRes.hidden = !(emptyFav || (searching && list.length === 0));
+    var noHit = (searching && list.length === 0);
+    if (hint) {
+      hint.hidden = emptyFav || noHit;
+      hint.textContent = (searching && list.length)
+        ? ('검색 결과 ' + list.length + '곳 — 목록에서 고르면 그 결과만 카드로 넘겨볼 수 있어요')
+        : HINT_DEFAULT;
+    }
+    if (noRes) noRes.hidden = !(emptyFav || noHit);
     if (emptyFav) {
       if (noTxt) noTxt.textContent = '아직 즐겨찾기한 항구가 없어요. 항구 이름 옆 ☆를 눌러 추가해 보세요.';
       if (noAsk) noAsk.hidden = true;
-    } else if (searching && list.length === 0) {
+    } else if (noHit) {
       if (noTxt) noTxt.textContent = '검색 결과가 없어요.';
       if (noAsk) noAsk.hidden = false;
     }
@@ -752,12 +816,23 @@
   }
 
   function pickSearchResult(id) {
+    /* 고르기 직전의 검색 결과 리스트를 그대로 고정 덱으로 저장한다 (예: 거제 → 13곳) */
+    var label = String(state.query || '').trim();
+    var ids = [];
+    if (normQ(state.query)) {
+      var m = matchList(normQ(state.query));
+      for (var i = 0; i < m.length; i++) ids.push(m[i].id);
+    }
     var inp = $('searchInput');
     if (inp) { inp.value = ''; inp.blur(); }
     state.query = '';
     var clearBtn = $('searchClear');
     if (clearBtn) clearBtn.hidden = true;
     closeDrop();
+    if (ids.length) {
+      state.deckIds = ids;
+      state.deckLabel = label;
+    }
     selectHarbor(id, true);
   }
 
@@ -768,9 +843,17 @@
     var clearBtn = $('searchClear');
     if (clearBtn) clearBtn.hidden = !val;
 
-    var list = filteredHarbors();
-    /* 검색 결과가 딱 한 곳이면 바로 그 항구를 보여줌 */
-    if (val.replace(/\s+/g, '') && list.length === 1 && list[0].id !== state.currentId) {
+    var norm = normQ(val);
+    var list = norm ? matchList(norm) : currentDeck();
+    if (!norm) {
+      /* 입력을 모두 지웠으면 고정 검색 덱도 풀고 해역 탭 덱으로 되돌린다 */
+      state.deckIds = null;
+      state.deckLabel = '';
+      state.animate = false;
+      renderHero();
+      renderCards(getHarbor(state.currentId));
+    } else if (list.length === 1 && list[0].id !== state.currentId) {
+      /* 검색 결과가 딱 한 곳이면 바로 그 항구를 보여줌 */
       state.currentId = list[0].id;
       ssSet('tide_last', state.currentId);
       state.animate = true;
@@ -793,14 +876,32 @@
     }
   }
 
-  function clearSearch() {
+  /* 검색 입력·드롭다운·고정 검색 덱을 모드 초기화 (해역 탭 덱으로 복귀) */
+  function clearSearchState() {
     var inp = $('searchInput');
     if (inp) inp.value = '';
     state.query = '';
     var clearBtn = $('searchClear');
     if (clearBtn) clearBtn.hidden = true;
+    state.deckIds = null;
+    state.deckLabel = '';
     closeDrop();
+  }
+
+  function clearSearch() {
+    clearSearchState();
+    var list = currentDeck();
+    var inDeck = false;
+    for (var i = 0; i < list.length; i++) if (list[i].id === state.currentId) { inDeck = true; break; }
+    if (!inDeck && list.length) {
+      state.currentId = list[0].id;
+      ssSet('tide_last', state.currentId);
+      state.animate = true;
+      renderCards(getHarbor(state.currentId));
+    }
+    renderHero();
     renderOthers();
+    var inp = $('searchInput');
     if (inp) { try { inp.focus(); } catch (e) {} }
   }
 
@@ -840,32 +941,126 @@
   }
 
   function setSea(sea) {
+    /* 해역 탭을 누르면 검색 입력·고정 검색 덱을 빠져나와 이 탭 전체가 덱이 된다 */
+    clearSearchState();
     state.sea = sea;
     ssSet('tide_sea', sea);
-    var list = filteredHarbors();
+    var list = tabList();
     var cur = getHarbor(state.currentId);
-    var needHero = false;
+    var moved = false;
     if (sea === 'fav') {
       if (!state.favs[cur.id] && list.length) {
         state.currentId = list[0].id;
         ssSet('tide_last', state.currentId);
-        needHero = true;
+        moved = true;
         state.animate = true;
       }
     } else if (sea !== 'all' && cur.sea !== sea && list.length) {
       state.currentId = list[0].id;
       ssSet('tide_last', state.currentId);
-      needHero = true;
+      moved = true;
       state.animate = true;
     }
     renderTabs();
     renderHero();
     renderCards(getHarbor(state.currentId));
     renderOthers();
-    if (needHero) {
+    if (moved) {
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
       catch (e) { window.scrollTo(0, 0); }
     }
+  }
+
+  /* ---------- 히어로 카드 좌우 스와이프 (터치 + PC 마우스 드래그) ----------
+     · 시간대별 해황(.hours-strip) · 주간 7일(.week-strip) 가로 스크롤과 덱 버튼/즐겨찾기/링크는 제외
+     · 수평 이동 >= 45px & 수평 > 수직 × 1.3 이면 다음/이전 항구로 전환 (양끝 순환) */
+  var swipe = null;
+
+  function swipeBlocked(target) {
+    if (!target || !target.closest) return false;
+    return !!target.closest('.hours-strip, .week-strip, .deck-nav, .fav, a');
+  }
+
+  function swipeStart(x, y, id) {
+    swipe = { x: x, y: y, id: id, axis: '', dx: 0 };
+  }
+
+  function swipeMove(x, y, ev) {
+    if (!swipe) return;
+    var dx = x - swipe.x, dy = y - swipe.y;
+    if (!swipe.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      swipe.axis = (Math.abs(dx) >= Math.abs(dy) * SWIPE_RATIO) ? 'x' : 'y';
+      if (swipe.axis === 'x' && ev && ev.cancelable) ev.preventDefault();
+    }
+    if (swipe.axis !== 'x') return;
+    swipe.dx = dx;
+    var hero = $('hero');
+    if (hero) {
+      var off = Math.max(-26, Math.min(26, dx * 0.3));
+      hero.style.setProperty('--drag-x', off.toFixed(1) + 'px');
+      hero.classList.add('is-dragging');
+    }
+  }
+
+  function swipeEnd(x, y) {
+    if (!swipe) return;
+    var dx = x - swipe.x, dy = y - swipe.y;
+    var axis = swipe.axis;
+    swipe = null;
+    var hero = $('hero');
+    if (hero) {
+      hero.classList.remove('is-dragging');
+      hero.style.removeProperty('--drag-x');
+    }
+    if (axis === 'x' && Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO) {
+      stepDeck(dx < 0 ? 1 : -1);
+    }
+  }
+
+  function swipeCancel() {
+    swipe = null;
+    var hero = $('hero');
+    if (hero) {
+      hero.classList.remove('is-dragging');
+      hero.style.removeProperty('--drag-x');
+    }
+  }
+
+  function bindSwipe() {
+    var hero = $('hero');
+    if (!hero) return;
+    hero.addEventListener('touchstart', function (ev) {
+      if (ev.touches.length !== 1 || swipeBlocked(ev.target)) { swipe = null; return; }
+      var t = ev.touches[0];
+      swipeStart(t.clientX, t.clientY, 't');
+    }, { passive: true });
+    hero.addEventListener('touchmove', function (ev) {
+      if (!swipe || swipe.id !== 't' || ev.touches.length !== 1) return;
+      var t = ev.touches[0];
+      swipeMove(t.clientX, t.clientY, ev);
+    }, { passive: false });
+    hero.addEventListener('touchend', function (ev) {
+      if (!swipe || swipe.id !== 't') return;
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (!t) { swipeCancel(); return; }
+      swipeEnd(t.clientX, t.clientY);
+    });
+    hero.addEventListener('touchcancel', function () { if (swipe && swipe.id === 't') swipeCancel(); });
+
+    /* PC: 마우스로 좌우로 끌어서 넘기기 */
+    hero.addEventListener('mousedown', function (ev) {
+      if (ev.button !== 0 || swipeBlocked(ev.target)) return;
+      swipeStart(ev.clientX, ev.clientY, 'm');
+    });
+    document.addEventListener('mousemove', function (ev) {
+      if (!swipe || swipe.id !== 'm') return;
+      swipeMove(ev.clientX, ev.clientY, ev);
+    });
+    document.addEventListener('mouseup', function (ev) {
+      if (!swipe || swipe.id !== 'm') return;
+      swipeEnd(ev.clientX, ev.clientY);
+    });
   }
 
   /* ---------- 현재 시각 마커 갱신 (60초마다, setTimeout 재귀) ---------- */
@@ -910,6 +1105,14 @@
     }
     var sea = ssGet('tide_sea');
     if (sea === 'all' || sea === '동해' || sea === '서해' || sea === '남해' || sea === '제주' || sea === 'fav') state.sea = sea;
+    /* 저장된 마지막 항구가 현재 덱 밖이면 덱 첫 항구로 맞춤 */
+    var initDeck = currentDeck();
+    var inDeck = false;
+    for (var d = 0; d < initDeck.length; d++) if (initDeck[d].id === state.currentId) { inDeck = true; break; }
+    if (!inDeck && initDeck.length) state.currentId = initDeck[0].id;
+
+    /* 스와이프 덱 */
+    bindSwipe();
 
     /* 해역 탭 */
     var tabs = $('seaTabs');
