@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전국 물때 · 날씨</title>
+<meta id="metaTheme" name="theme-color" content="#0a1a2e">
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem('tide_theme');
+    var t = (m === 'dark' || m === 'pastel' || m === 'auto') ? m : 'auto';
+    var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    var pastel = (t === 'pastel') || (t === 'auto' && light);
+    document.documentElement.setAttribute('data-theme', pastel ? 'pastel' : 'dark');
+    document.documentElement.setAttribute('data-theme-mode', t);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="head-l">
+      <h1 class="title">전국 물때 · 날씨</h1>
+      <div class="date-badge"><strong id="dateTxt">12/30(수)</strong><span class="dot">·</span><span id="lunarTxt">음 11/22</span></div>
+    </div>
+    <div class="head-r">
+      <button type="button" class="theme-chip" id="themeBtn" aria-label="테마 전환">자동</button>
+      <img class="kuro" src="assets/kuro_mini.webp" alt="미니 쿠로" width="120" height="164">
+    </div>
+  </header>
+
+  <div class="search-box">
+    <span class="search-ico" aria-hidden="true">🔍</span>
+    <input id="searchInput" type="search" placeholder="지역 · 항구 검색 (예: 거제, 포항, 태안, 여수)" aria-label="지역 · 항구 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" id="searchClear" class="search-clear" hidden aria-label="검색어 지우기">✕</button>
+  </div>
+
+  <nav class="tabs" id="seaTabs" aria-label="해역 선택">
+    <button type="button" class="tab is-on" data-sea="all" aria-pressed="true">전체</button>
+    <button type="button" class="tab" data-sea="동해" aria-pressed="false">동해</button>
+    <button type="button" class="tab" data-sea="서해" aria-pressed="false">서해</button>
+    <button type="button" class="tab" data-sea="남해" aria-pressed="false">남해</button>
+  </nav>
+
+  <main>
+    <section class="hero" id="hero" aria-live="polite"></section>
+
+    <section class="card warn" id="warnCard" aria-label="오늘 주의사항">
+      <h3 class="card-title" id="warnTitle">오늘 주의사항</h3>
+      <ul class="dot-list" id="warnList"></ul>
+    </section>
+
+    <section class="card rec" id="recCard" aria-label="오늘 낚시 추천">
+      <h3 class="card-title" id="recTitle">오늘 낚시 추천</h3>
+      <ul class="dot-list" id="recList"></ul>
+    </section>
+
+    <section class="others" aria-label="다른 항구 빠른 이동">
+      <h3 class="others-title">다른 항구 <span class="others-sub">(검색하거나 옆으로 넘겨보기)</span></h3>
+      <div class="other-grid" id="otherList"></div>
+      <div class="no-result" id="noResult" hidden>
+        <p>검색 결과가 없어요.</p>
+        <a class="ask-btn" href="prompt:전국 물때 · 날씨 미니앱에 다른 항구 물때도 추가해 줘">쿠로에게 다른 항구 추가 요청하기</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="footNote">국립해양조사원 · 기상청 기준 · 2026-12-29 조회 · 매일 자동 갱신 준비중</footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
