@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전국 물때 · 날씨</title>
+<title>Deep Sea Weather</title>
 <meta id="metaTheme" name="theme-color" content="#0a1a2e">
 <script>
 (function () {
@@ -19,13 +19,17 @@
   }
 })();
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/cards.css">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="head-l">
-      <h1 class="title">전국 물때 · 날씨</h1>
+      <h1 class="title">전국 물때 날씨</h1>
       <div class="date-badge"><strong id="dateTxt">12/30(수)</strong><span class="dot">·</span><span id="lunarTxt">음 11/22</span></div>
     </div>
     <div class="head-r">
@@ -76,7 +80,18 @@
 
   <footer class="foot" id="footNote">국립해양조사원 · 기상청 기준 · 2026-12-29 22:00 조회</footer>
 </div>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data/meta.js"></script>
+<script src="data/east.js"></script>
+<script src="data/west.js"></script>
+<script src="data/south.js"></script>
+<script src="data/jeju.js"></script>
+<script src="data/load.js"></script>
+<script src="js/core.js"></script>
+<script src="js/curve.js"></script>
+<script src="js/search.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

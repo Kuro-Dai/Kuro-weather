@@ -1,0 +1,331 @@
+/* 전국 물때 · 날씨 — css/tokens.css
+ * 색·타이포 토큰: 다크 네이비(기본) ↔ 파스텔 바다 카드형 (html[data-theme="pastel"])
+ * 테마 모드: auto(폰 설정 따라감) / dark / pastel — html[data-theme-mode]
+ */
+:root {
+  color-scheme: dark;
+  --font: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-title: Jua, Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+
+  --bg: #0a1a2e;
+  --bg-img: url(../assets/bg_dark.webp);
+  --veil: linear-gradient(180deg, rgba(6, 16, 30, .34) 0%, rgba(6, 16, 30, .66) 42%, rgba(6, 16, 30, .82) 100%);
+  --text: #eaf3ff;
+  --muted: #a5bcd4;
+  --muted-2: #7d95ad;
+
+  --title-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  --date-bg: rgba(35, 70, 110, .78);
+  --date-ink: #e6f2ff;
+  --date-border: rgba(110, 160, 215, .55);
+
+  --chipbtn-bg: rgba(255, 255, 255, .08);
+  --chipbtn-border: rgba(140, 180, 225, .4);
+  --chipbtn-ink: #dbe9f8;
+
+  --input-bg: rgba(11, 27, 50, .86);
+  --input-border: rgba(110, 165, 225, .5);
+  --input-ink: #eef6ff;
+  --input-ph: #8199b3;
+  --focus-ring: #6cc4ff;
+
+  --tab-bg: rgba(30, 58, 96, .78);
+  --tab-border: rgba(120, 160, 210, .2);
+  --tab-ink: #d3e4f6;
+  --tab-on-bg: #f2a91f;
+  --tab-on-ink: #12263e;
+  --tab-on-border: #f2a91f;
+
+  --hero-border: #c8922a;
+  --hero-bg: linear-gradient(180deg, rgba(17, 38, 66, .93), rgba(11, 27, 49, .94));
+  --hero-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+
+  --badge-sea-bg: #4a3a17;
+  --badge-sea-ink: #ffd266;
+  --badge-sea-border: rgba(255, 200, 80, .35);
+  --badge-ref-bg: rgba(255, 255, 255, .09);
+  --badge-ref-ink: #cfe1f4;
+  --badge-ref-border: rgba(160, 190, 225, .25);
+
+  --fav-off: #7e95ad;
+  --fav-on: #ffc83d;
+
+  --tide-bg: linear-gradient(180deg, rgba(58, 46, 18, .96), rgba(39, 31, 12, .96));
+  --tide-border: #d9a234;
+  --tide-ink: #ffc64d;
+  --tide-sub: #f3dca8;
+
+  --curve-bg: rgba(6, 16, 30, .55);
+  --curve-border: rgba(120, 160, 210, .16);
+  --curve-line: #f4b23a;
+  --curve-fill-top: rgba(244, 178, 58, .42);
+  --curve-fill-bot: rgba(244, 178, 58, .04);
+  --low: #59c6ff;
+  --high: #ffae2b;
+  --dot-ring: #ffffff;
+  --now-line: #ffffff;
+  --now-dot: #ffffff;
+
+  --chip-bg: rgba(255, 255, 255, .055);
+  --chip-border: rgba(130, 165, 205, .22);
+  --chip-low-ink: #6ccfff;
+  --chip-high-ink: #ffc257;
+  --chip-t: #f2f8ff;
+  --chip-cm: #93aac2;
+
+  --tile-border: rgba(130, 165, 205, .16);
+  --tile-k: #8fa8c2;
+  --t0-bg: rgba(70, 150, 220, .2);
+  --t0-ink: #7fd1ff;
+  --t1-bg: rgba(255, 255, 255, .06);
+  --t1-ink: #f2f8ff;
+  --t2-bg: rgba(255, 255, 255, .06);
+  --t2-ink: #ffd27a;
+  --t3-bg: rgba(255, 255, 255, .06);
+  --t3-ink: #ffb1c2;
+
+  --fish-bg: rgba(46, 82, 128, .5);
+  --fish-border: rgba(120, 170, 225, .35);
+  --fish-ink: #eef7ff;
+
+  --sum-bg: rgba(255, 255, 255, .055);
+  --sum-border: rgba(140, 175, 215, .24);
+  --sum-k: #ffd266;
+  --sum-ink: #e6f1fd;
+
+  --warn-bg: linear-gradient(180deg, rgba(88, 28, 42, .74), rgba(62, 20, 32, .74));
+  --warn-border: rgba(214, 90, 112, .55);
+  --warn-title: #ff9aa8;
+  --warn-ink: #ffe4e8;
+  --warn-mark: #ff8d9d;
+
+  --rec-bg: linear-gradient(180deg, rgba(15, 56, 88, .74), rgba(11, 42, 68, .74));
+  --rec-border: rgba(74, 152, 208, .55);
+  --rec-title: #7fd3ff;
+  --rec-ink: #e1f4ff;
+  --rec-mark: #6cc9ff;
+
+  --card-bg: rgba(14, 32, 56, .88);
+  --card-border: rgba(120, 165, 215, .2);
+
+  --pending-bg: rgba(255, 255, 255, .05);
+  --pending-border: rgba(140, 175, 215, .3);
+
+  --o-bg: rgba(15, 34, 60, .86);
+  --o-border: rgba(120, 165, 215, .24);
+  --o-sea: #8fb7dd;
+  --o-mul: #ffc64d;
+  --o-name: #eef6ff;
+  --o-meta: #8fa8c2;
+  --o-cur-border: #f2a91f;
+
+  --btn-bg: #f2a91f;
+  --btn-ink: #13273f;
+
+  --shadow: 0 10px 22px rgba(0, 0, 0, .28);
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, .18);
+
+  /* ── 출조 지수 · 시간대별 · 주간 7일 · 검색 드롭다운 ── */
+  --score-good-bg: rgba(46, 160, 110, .20);
+  --score-good-ink: #7ff0b8;
+  --score-good-br: rgba(80, 220, 150, .45);
+  --score-normal-bg: rgba(230, 170, 40, .18);
+  --score-normal-ink: #ffd166;
+  --score-normal-br: rgba(255, 200, 80, .4);
+  --score-caution-bg: rgba(220, 70, 90, .22);
+  --score-caution-ink: #ff9aa8;
+  --score-caution-br: rgba(255, 120, 140, .45);
+
+  --sub-bg: rgba(255, 255, 255, .04);
+  --sub-br: rgba(130, 165, 205, .16);
+  --sec-title: #eaf3ff;
+  --sec-sub: #8fa8c2;
+
+  --hr-bg: rgba(255, 255, 255, .055);
+  --hr-br: rgba(130, 165, 205, .22);
+  --hr-now: #ffc64d;
+  --hr-h: #9fb7cf;
+  --hr-t: #f2f8ff;
+  --hr-wave: #7fd1ff;
+  --hr-wind: #ffd27a;
+  --hr-dir: #8fa8c2;
+
+  --dy-bg: rgba(255, 255, 255, .055);
+  --dy-br: rgba(130, 165, 205, .22);
+  --dy-d1: rgba(244, 178, 58, .16);
+  --dy-d1br: #f2a91f;
+  --dy-d: #f2f8ff;
+  --dy-wd: #8fa8c2;
+  --dy-t: #f2f8ff;
+  --dy-wave: #7fd1ff;
+  --dy-wt: #ffb1c2;
+  --dy-mul: #ffc64d;
+
+  --sd-bg: #0d1e36;
+  --sd-br: rgba(120, 165, 215, .35);
+  --sd-cur: #f2a91f;
+  --sd-shadow: 0 14px 30px rgba(0, 0, 0, .5);
+}
+
+html[data-theme="pastel"] {
+  color-scheme: light;
+  --bg: #dcecf9;
+  --bg-img: url(../assets/bg_pastel.webp);
+  --veil: linear-gradient(180deg, rgba(236, 247, 255, .2) 0%, rgba(228, 243, 253, .6) 44%, rgba(226, 241, 252, .86) 100%);
+  --text: #123a5c;
+  --muted: #547896;
+  --muted-2: #7e9ab1;
+
+  --title-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+  --date-bg: rgba(255, 255, 255, .9);
+  --date-ink: #14405f;
+  --date-border: #c9e3f6;
+
+  --chipbtn-bg: rgba(255, 255, 255, .92);
+  --chipbtn-border: #b9ddf4;
+  --chipbtn-ink: #1b6fa5;
+
+  --input-bg: #ffffff;
+  --input-border: #b8dcf3;
+  --input-ink: #16425f;
+  --input-ph: #86a3ba;
+  --focus-ring: #1b93d6;
+
+  --tab-bg: rgba(255, 255, 255, .88);
+  --tab-border: #cfe5f6;
+  --tab-ink: #486d8a;
+  --tab-on-bg: #1b93d6;
+  --tab-on-ink: #ffffff;
+  --tab-on-border: #1b93d6;
+
+  --hero-border: #a9d8f5;
+  --hero-bg: rgba(255, 255, 255, .92);
+  --hero-shadow: 0 10px 24px rgba(60, 120, 170, .16);
+
+  --badge-sea-bg: #dff2fd;
+  --badge-sea-ink: #1679b5;
+  --badge-sea-border: #bfe2f7;
+  --badge-ref-bg: #eaf3fa;
+  --badge-ref-ink: #4f7492;
+  --badge-ref-border: #cfe3f2;
+
+  --fav-off: #b7cee0;
+  --fav-on: #f5a623;
+
+  --tide-bg: linear-gradient(180deg, #2a9ade, #1785cc);
+  --tide-border: #1785cc;
+  --tide-ink: #ffffff;
+  --tide-sub: #e3f5ff;
+
+  --curve-bg: #f7fbff;
+  --curve-border: #d3e7f6;
+  --curve-line: #1a92d6;
+  --curve-fill-top: rgba(44, 158, 226, .88);
+  --curve-fill-bot: rgba(120, 200, 240, .5);
+  --low: #1e8fd6;
+  --high: #ff8a2a;
+  --dot-ring: #ffffff;
+  --now-line: #16425f;
+  --now-dot: #ffffff;
+
+  --chip-bg: #f5fafe;
+  --chip-border: #d5e8f6;
+  --chip-low-ink: #1f8ed3;
+  --chip-high-ink: #f08a1e;
+  --chip-t: #16425f;
+  --chip-cm: #6d8ea8;
+
+  --tile-border: #d8eaf7;
+  --tile-k: #61839e;
+  --t0-bg: #e2f2fd;
+  --t0-ink: #167fc0;
+  --t1-bg: #e6f7fb;
+  --t1-ink: #167fa8;
+  --t2-bg: #fdf3c9;
+  --t2-ink: #8a6a00;
+  --t3-bg: #fde7eb;
+  --t3-ink: #c2455a;
+
+  --fish-bg: #e9f7fd;
+  --fish-border: #b9e2f5;
+  --fish-ink: #16465f;
+
+  --sum-bg: #e8f4fc;
+  --sum-border: #bfdff3;
+  --sum-k: #1679b5;
+  --sum-ink: #194a6d;
+
+  --warn-bg: #fdeef1;
+  --warn-border: #f4c6d0;
+  --warn-title: #c93a4d;
+  --warn-ink: #8c3248;
+  --warn-mark: #d65668;
+
+  --rec-bg: #e9f7fc;
+  --rec-border: #b9e3f5;
+  --rec-title: #157fb3;
+  --rec-ink: #1c4a6b;
+  --rec-mark: #2b93c9;
+
+  --card-bg: rgba(255, 255, 255, .88);
+  --card-border: #cfe5f6;
+
+  --pending-bg: #f1f9fe;
+  --pending-border: #c3e1f4;
+
+  --o-bg: rgba(255, 255, 255, .92);
+  --o-border: #cfe5f6;
+  --o-sea: #3f86b5;
+  --o-mul: #f0a91e;
+  --o-name: #16425f;
+  --o-meta: #7e9ab1;
+  --o-cur-border: #1b93d6;
+
+  --btn-bg: #1b93d6;
+  --btn-ink: #ffffff;
+
+  --shadow: 0 8px 20px rgba(70, 130, 180, .12);
+  --shadow-soft: 0 3px 10px rgba(70, 130, 180, .1);
+
+  /* ── 출조 지수 · 시간대별 · 주간 7일 · 검색 드롭다운 ── */
+  --score-good-bg: #e2f7ec;
+  --score-good-ink: #0e7a4d;
+  --score-good-br: #b3e7cd;
+  --score-normal-bg: #fdf3c9;
+  --score-normal-ink: #8a6a00;
+  --score-normal-br: #ecd98f;
+  --score-caution-bg: #fde7eb;
+  --score-caution-ink: #c2455a;
+  --score-caution-br: #f4c6d0;
+
+  --sub-bg: #f7fbff;
+  --sub-br: #d3e7f6;
+  --sec-title: #16425f;
+  --sec-sub: #6d8ea8;
+
+  --hr-bg: #f5fafe;
+  --hr-br: #d5e8f6;
+  --hr-now: #1b93d6;
+  --hr-h: #61839e;
+  --hr-t: #16425f;
+  --hr-wave: #167fa8;
+  --hr-wind: #8a6a00;
+  --hr-dir: #6d8ea8;
+
+  --dy-bg: #f5fafe;
+  --dy-br: #d5e8f6;
+  --dy-d1: #e2f2fd;
+  --dy-d1br: #1b93d6;
+  --dy-d: #16425f;
+  --dy-wd: #6d8ea8;
+  --dy-t: #16425f;
+  --dy-wave: #167fa8;
+  --dy-wt: #c2455a;
+  --dy-mul: #1679b5;
+
+  --sd-bg: #ffffff;
+  --sd-br: #cfe5f6;
+  --sd-cur: #1b93d6;
+  --sd-shadow: 0 14px 28px rgba(60, 120, 170, .22);
+}
+
