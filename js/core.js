@@ -82,6 +82,21 @@
     return hour < r || hour >= s;
   }
 
+  /* ---------- 날짜 표기: 2026. 12. 30 (수) · 음 11. 22 (DATA.date/weekday/lunar → 매일 자동 갱신) ---------- */
+  function dottedDate() {
+    var parts = String(DATA.date || '').split('-');
+    if (parts.length === 3) {
+      var wd = DATA.weekday ? ' (' + DATA.weekday + ')' : '';
+      return parts[0] + '. ' + parseInt(parts[1], 10) + '. ' + parseInt(parts[2], 10) + wd;
+    }
+    return DATA.dateLabel || '';
+  }
+  function dottedLunar() {
+    var m = String(DATA.lunar || '').match(/^(음|양)\s*(\d+)\s*[\/\.]\s*(\d+)/);
+    if (m) return m[1] + ' ' + parseInt(m[2], 10) + '. ' + parseInt(m[3], 10);
+    return DATA.lunar || '';
+  }
+
   /* ---------- 테마: 자동(폰 설정) · 다크 · 파스텔 (설정 시트 3분할 버튼) ---------- */
   var mq = app.mq = (window.matchMedia) ? window.matchMedia('(prefers-color-scheme: light)') : null;
   var THEME_LABEL = { auto: '자동', dark: '다크', pastel: '파스텔' };
@@ -181,6 +196,7 @@
   app.lsGet = lsGet; app.lsSet = lsSet; app.ssGet = ssGet; app.ssSet = ssSet;
   app.pad2 = pad2; app.E = E; app.getHarbor = getHarbor; app.mulText = mulText;
   app.kstNow = kstNow; app.toMin = toMin; app.hourNum = hourNum; app.isNightHour = isNightHour;
+  app.dottedDate = dottedDate; app.dottedLunar = dottedLunar;
   app.normTheme = normTheme; app.applyTheme = applyTheme; app.setTheme = setTheme;
   app.onSystemThemeChange = onSystemThemeChange;
   app.loadFavs = loadFavs; app.favIdList = favIdList; app.saveFavs = saveFavs;

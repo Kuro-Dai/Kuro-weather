@@ -8,20 +8,96 @@
   var DATA = app.DATA, E = app.E, ATLAS = app.ATLAS;
   var ATLAS_W = app.ATLAS_W, ATLAS_H = app.ATLAS_H, SPRITE_S = app.SPRITE_S;
 
-  /* ---------- 날씨 이모지 ---------- */
-  function weatherEmoji(w) {
+  /* ---------- 날씨 컬러 SVG 아이콘 (흑백 깨진 이모지 대체: OS·브라우저 어디서나 선명) ----------
+   * 맑음=노란 해 / 구름 조금=해+구름 / 구름 많음=해+큰 구름 / 흐림=구름
+   * 비·이슬비=구름+빗방울 / 눈=구름+눈송이 / 바람=바람결 / 안개=옅은 구름 */
+  var WX_COL = {
+    sun: '#FFC83C',
+    ray: '#FFB300',
+    cloud: '#F4FBFF',
+    cloudShade: '#BEE3F8',
+    rain: '#6ECBFF',
+    snow: '#EAF8FF',
+    wind: '#D6F0FF'
+  };
+  function weatherKind(w) {
     var s = String(w || '');
-    if (s.indexOf('눈') >= 0) return '🌨️';
-    if (s.indexOf('소나기') >= 0) return '🌧️';
-    if (s.indexOf('비') >= 0) return '🌧️';
-    if (s.indexOf('뇌우') >= 0) return '⛈️';
-    if (s.indexOf('안개') >= 0) return '🌫️';
-    if (s.indexOf('강풍') >= 0 || s.indexOf('풍랑') >= 0) return '🌬️';
-    if (s.indexOf('구름') >= 0) return '⛅';
-    if (s.indexOf('흐림') >= 0 || s.indexOf('흐리') >= 0) return '☁️';
-    if (s.indexOf('맑') >= 0) return '☀️';
-    return '🌤️';
+    if (s.indexOf('눈') >= 0) return 'snow';
+    if (s.indexOf('뇌우') >= 0 || s.indexOf('소나기') >= 0 || s.indexOf('비') >= 0) return 'rain';
+    if (s.indexOf('바람') >= 0 || s.indexOf('강풍') >= 0 || s.indexOf('풍랑') >= 0) return 'wind';
+    if (s.indexOf('안개') >= 0 || s.indexOf('흐림') >= 0 || s.indexOf('흐리') >= 0) return 'cloud';
+    if (s.indexOf('구름 조금') >= 0) return 'partly';
+    if (s.indexOf('구름') >= 0) return 'cloudy';
+    if (s.indexOf('맑') >= 0) return 'sun';
+    return 'partly';
   }
+  function weatherIconSvg(w) {
+    var kind = weatherKind(w);
+    var svg = svgEl('svg', {
+      viewBox: '0 0 24 24',
+      'class': 'tide-wx-ico',
+      width: '13',
+      height: '13',
+      'aria-hidden': 'true',
+      focusable: 'false',
+      'data-wx': kind
+    });
+    function add(tag, attrs) { var e = svgEl(tag, attrs); svg.appendChild(e); return e; }
+    function sunDisc(cx, cy, r, rays, r1, r2) {
+      add('circle', { cx: cx, cy: cy, r: r, fill: WX_COL.sun });
+      if (!rays) return;
+      for (var i = 0; i < rays.length; i++) {
+        var a = rays[i] * Math.PI / 180;
+        add('line', {
+          x1: (cx + Math.cos(a) * r1).toFixed(2), y1: (cy + Math.sin(a) * r1).toFixed(2),
+          x2: (cx + Math.cos(a) * r2).toFixed(2), y2: (cy + Math.sin(a) * r2).toFixed(2),
+          stroke: WX_COL.ray, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+        });
+      }
+    }
+    function cloud(cx, cy, s, shade) {
+      var g = svgEl('g', { fill: WX_COL.cloud });
+      function c(x, y, r) { g.appendChild(svgEl('circle', { cx: +(cx + x * s).toFixed(2), cy: +(cy + y * s).toFixed(2), r: +(r * s).toFixed(2) })); }
+      c(-4.2, 1.2, 3.5);
+      c(-0.2, -0.9, 4.5);
+      c(4.0, 1.4, 3.2);
+      g.appendChild(svgEl('rect', { x: +(cx - 7.0 * s).toFixed(2), y: +(cy + 1.4 * s).toFixed(2), width: +(14.2 * s).toFixed(2), height: +(4.4 * s).toFixed(2), rx: +(2.2 * s).toFixed(2) }));
+      if (shade) {
+        g.appendChild(svgEl('rect', { x: +(cx - 5.0 * s).toFixed(2), y: +(cy + 3.5 * s).toFixed(2), width: +(10.2 * s).toFixed(2), height: +(1.9 * s).toFixed(2), rx: +(0.95 * s).toFixed(2), fill: WX_COL.cloudShade }));
+      }
+      svg.appendChild(g);
+    }
+
+    if (kind === 'sun') {
+      sunDisc(12, 12, 4.7, [0, 45, 90, 135, 180, 225, 270, 315], 7.2, 10.3);
+    } else if (kind === 'partly') {
+      sunDisc(15.4, 8.4, 3.4, [225, 270, 315, 0, 45], 5.1, 7.4);
+      cloud(10.2, 14.4, 0.92, false);
+    } else if (kind === 'cloudy') {
+      sunDisc(7.8, 8.2, 3.3, [180, 225, 270, 315], 5.0, 7.3);
+      cloud(13.2, 13.6, 1.0, true);
+    } else if (kind === 'rain') {
+      cloud(12, 8.8, 0.86, true);
+      var drops = [[8.6, 15.8, 7.8, 19.4], [12.0, 15.8, 11.2, 19.4], [15.4, 15.8, 14.6, 19.4]];
+      for (var d = 0; d < drops.length; d++) {
+        add('line', { x1: drops[d][0], y1: drops[d][1], x2: drops[d][2], y2: drops[d][3], stroke: WX_COL.rain, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+      }
+    } else if (kind === 'snow') {
+      cloud(12, 8.8, 0.86, true);
+      add('circle', { cx: 8.2, cy: 17.0, r: 1.4, fill: WX_COL.snow });
+      add('circle', { cx: 12.0, cy: 18.8, r: 1.4, fill: WX_COL.snow });
+      add('circle', { cx: 15.8, cy: 17.0, r: 1.4, fill: WX_COL.snow });
+    } else if (kind === 'wind') {
+      var wd = ['M9.6 4.6A2 2 0 1 1 11.4 8H2', 'M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2', 'M12.6 19.4A2 2 0 1 0 14.4 16H2'];
+      for (var k = 0; k < wd.length; k++) {
+        add('path', { d: wd[k], fill: 'none', stroke: WX_COL.wind, 'stroke-width': 2.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      }
+    } else {
+      cloud(12, 12.2, 1.0, true);
+    }
+    return svg;
+  }
+
   function emojiCode(code, night) {
     if (code === 0 || code === 1) return night ? '🌙' : '☀️';
     if (code === 2) return night ? '☁️' : '⛅';
@@ -158,6 +234,29 @@
     return svg;
   }
 
+  /* ---------- 조차 요약 한 줄 ----------
+   * 최대 조차: h.cha (예: 강릉 19cm) · 평균 변화: 연속 극값(h.extremes) |diff| 의 평균을 정수 cm 로 반올림
+   * 예) 강릉 극값 18→29→10→26cm → |diff| 11·19·16 → 평균 15cm → '조차 19cm (평균 변화 ±15cm)'
+   * 극값이 2개 미만이면 평균을 생략하고 '조차 XXcm' 만 표시한다. */
+  function tideRangeText(h) {
+    var t = '조차 ' + h.cha + 'cm';
+    var ex = h.extremes || [];
+    if (ex.length >= 2) {
+      var sum = 0;
+      for (var i = 1; i < ex.length; i++) {
+        sum += Math.abs(ex[i].cm - ex[i - 1].cm);
+      }
+      t += ' (평균 변화 ±' + Math.round(sum / (ex.length - 1)) + 'cm)';
+    }
+    return t;
+  }
+
+  function buildTideRangeRow(h) {
+    var row = E('div', 'tide-range-row');
+    row.textContent = tideRangeText(h);
+    return row;
+  }
+
   /* ---------- 도트 물고기 아이콘 (아틀라스 크롭) ---------- */
   function fishIcon(key, small) {
     var sp = E('span', 'ficon');
@@ -186,8 +285,11 @@
     return sp;
   }
 
-  app.weatherEmoji = weatherEmoji;
+  app.weatherKind = weatherKind;
+  app.weatherIconSvg = weatherIconSvg;
   app.emojiCode = emojiCode;
   app.buildCurveSvg = buildCurveSvg;
+  app.tideRangeText = tideRangeText;
+  app.buildTideRangeRow = buildTideRangeRow;
   app.fishIcon = fishIcon;
 })();

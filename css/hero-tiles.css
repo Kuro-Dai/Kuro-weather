@@ -1,0 +1,251 @@
+/* 전국 물때 · 날씨 — css/hero-tiles.css
+ * 해황 4칸 타일 · 대상어 도트 물고기 pill · 한줄 요약 · 시간대별 해황/주간 7일 스트립 · 미연동(준비중) 히어로
+ */
+/* ---- 해황 4칸 타일 (정중앙 정렬) ---- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  padding: 9px 2px 8px; /* Jua 잉크 위 뜸 보정 */
+  border-radius: 13px;
+  border: 1px solid var(--tile-border);
+  min-width: 0;
+  transition: background-color .25s ease;
+}
+.tile.t0 { background: var(--t0-bg); }
+.tile.t1 { background: var(--t1-bg); }
+.tile.t2 { background: var(--t2-bg); }
+.tile.t3 { background: var(--t3-bg); }
+.tile-k { font-size: 11px; font-weight: 400; color: var(--tile-k); letter-spacing: .1px; line-height: 1.2; }
+.tile-v {
+  font-size: clamp(12px, 3.6vw, 16px);
+  font-weight: 400;
+  letter-spacing: -.4px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.tile.t0 .tile-v { color: var(--t0-ink); }
+.tile.t1 .tile-v { color: var(--t1-ink); }
+.tile.t2 .tile-v { color: var(--t2-ink); }
+.tile.t3 .tile-v { color: var(--t3-ink); }
+
+/* ---- 대상어 도트 물고기 pill ---- */
+.fish-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fish-pill {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 4px 6px; /* Jua 잉크 위 뜸 보정(숫자 빠진 어종명 기준) */
+  border-radius: 999px;
+  background: var(--fish-bg);
+  border: 1px solid var(--fish-border);
+  color: var(--fish-ink);
+  font-size: clamp(10.5px, 3.25vw, 13px);
+  font-weight: 400;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  line-height: 1.2;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.ficon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  max-width: 34px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.ficon-i {
+  display: block;
+  background-image: url(../assets/icons.webp);
+  background-repeat: no-repeat;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+.ficon-img {
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+/* 대상어 pill 아래: 금지체장 있는 어종만 모은 작은 경고 카드 한 줄 (왼쪽 정렬 · JS fitOneLine 자동 축소) */
+.fish-size-note {
+  margin-top: 6px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: var(--size-note-bg);
+  border: 1px solid var(--size-note-border);
+  text-align: left;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -.1px;
+  color: var(--size-note-ink);
+  word-break: keep-all;
+}
+.fish-size-note .fsn-label { color: var(--size-note-label); }
+.fish-size-note .fsn-sub { white-space: nowrap; }
+/* 어종 3종 이상일 때도 폰트 통일(8px), 문구는 JS에서 깔끔히 2줄 처리 */
+.fish-size-note.is-long { font-size: 8px; letter-spacing: -.1px; }
+
+/* ---- 한줄 요약 ---- */
+.summary {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: var(--sum-bg);
+  border: 1px solid var(--sum-border);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.38;
+  color: var(--sum-ink);
+  word-break: keep-all;
+  letter-spacing: -.1px;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.summary .sum-k { color: var(--sum-k); font-weight: 400; }
+
+/* ---- 시간대별 해황 · 주간 7일 (가운데 정렬 가로 스크롤 스트립) ---- */
+.sub-sec {
+  margin-top: 10px;
+  padding: 9px 8px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--sub-br);
+  background: var(--sub-bg);
+  min-width: 0;
+}
+.sec-title {
+  margin: 0 0 7px 2px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: -.2px;
+  color: var(--sec-title);
+}
+.sec-sub { font-size: 11px; font-weight: 400; color: var(--sec-sub); }
+
+.hours-strip,
+.week-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 1px 1px 3px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x pan-y;
+}
+.hours-strip::-webkit-scrollbar,
+.week-strip::-webkit-scrollbar { display: none; }
+
+.hr-item {
+  flex: 0 0 66px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 2px;
+  padding: 9px 3px 6px; /* Jua 잉크 위 뜸 보정 */
+  border-radius: 12px;
+  background: var(--hr-bg);
+  border: 1.4px solid var(--hr-br);
+  min-width: 0;
+}
+.hr-item.is-now { border-color: var(--hr-now); box-shadow: 0 0 0 1.2px var(--hr-now) inset; }
+.hr-h { font-size: 11.5px; font-weight: 400; line-height: 1.1; color: var(--hr-h); }
+.hr-ico { font-size: 17px; line-height: 1.2; }
+.hr-t { font-size: 13px; font-weight: 400; line-height: 1.15; color: var(--hr-t); }
+.hr-wave { font-size: 10.5px; font-weight: 400; line-height: 1.2; color: var(--hr-wave); white-space: nowrap; }
+.hr-wind { font-size: 10.5px; font-weight: 400; line-height: 1.2; color: var(--hr-wind); white-space: nowrap; }
+.hr-dir { font-size: 10px; font-weight: 400; line-height: 1.2; color: var(--hr-dir); white-space: nowrap; }
+
+.dy-item {
+  flex: 0 0 86px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 2px;
+  padding: 11px 3px 4px; /* Jua 잉크 위 뜸 보정 */
+  border-radius: 12px;
+  background: var(--dy-bg);
+  border: 1.4px solid var(--dy-br);
+  min-width: 0;
+}
+.dy-item.is-day1 { background: var(--dy-d1); border-color: var(--dy-d1br); }
+.dy-date { display: flex; flex-direction: column; align-items: center; line-height: 1.15; gap: 1px; }
+.dy-d { font-size: 12.5px; font-weight: 400; color: var(--dy-d); white-space: nowrap; }
+.dy-wd { font-size: 10px; font-weight: 400; color: var(--dy-wd); white-space: nowrap; }
+.dy-ico { font-size: 17px; line-height: 1.2; }
+.dy-t { font-size: 12.5px; font-weight: 400; color: var(--dy-t); white-space: nowrap; }
+.dy-wave { font-size: 10.5px; font-weight: 400; color: var(--dy-wave); white-space: nowrap; }
+.dy-wt { font-size: 10.5px; font-weight: 400; color: var(--dy-wt); white-space: nowrap; }
+.dy-mul {
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--dy-br);
+  background: var(--chip-bg);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dy-mul);
+  white-space: nowrap;
+}
+
+/* ---- 미연동(준비중) 히어로 ---- */
+.pending {
+  margin-top: 12px;
+  padding: 18px 14px 16px;
+  border-radius: 16px;
+  background: var(--pending-bg);
+  border: 1.5px dashed var(--pending-border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.pending-ico { font-size: 30px; line-height: 1; }
+.pending-t { margin: 8px 0 4px; font-size: 15px; font-weight: 400; color: var(--text); }
+
+.ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: -.1px;
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.ask-btn:active { transform: scale(.97); }

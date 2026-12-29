@@ -17,11 +17,11 @@
   margin: 0 0 7px;
   font-family: var(--font);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -.2px;
   color: var(--text);
 }
-.card-title .sub { font-size: 11.5px; font-weight: 600; opacity: .78; margin-left: 4px; }
+.card-title .sub { font-size: 11.5px; font-weight: 400; opacity: .78; margin-left: 4px; }
 .card.warn .card-title { color: var(--warn-title); }
 .card.rec .card-title { color: var(--rec-title); }
 .dot-list {
@@ -37,7 +37,7 @@
   padding-left: 11px;
   font-size: 13.5px;
   line-height: 1.45;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--warn-ink);
   word-break: keep-all;
   letter-spacing: -.1px;
@@ -49,7 +49,7 @@
   left: 1px;
   top: -1px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--warn-mark);
 }
@@ -65,7 +65,7 @@
   background: var(--pending-bg);
   text-align: center;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   letter-spacing: -.1px;
   color: var(--muted);
@@ -82,7 +82,7 @@
   text-align: center;
 }
 .no-result[hidden] { display: none; }
-.no-result p { margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.no-result p { margin: 0 0 10px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
 
 .foot {
   margin: 14px 0 0;
@@ -96,12 +96,13 @@
 
 /* ===================== 좁은 화면 (320px) ===================== */
 @media (max-width: 360px) {
-  .harbor { font-size: 21px; }
-  .fav { width: 40px; height: 40px; margin: -8px -5px -8px -4px; font-size: 20px; }
-  .tide-box { min-width: 82px; padding: 7px 8px 8px; }
-  .tide-mul { font-size: 26px; }
-  .badge { font-size: 11px; padding: 3px 8px; }
+  .fav { width: 40px; height: 40px; margin: -8px -5px -8px 0; font-size: 20px; }
+  .tide-box { min-width: 84px; padding: 9px 8px 5px; }
+  .tide-mul { font-size: 28px; }
+  .tide-wx { font-size: 10.5px; letter-spacing: -.3px; }
   .score-rule { font-size: 10px; }
+  .fish-size-note,
+  .fish-size-note.is-long { font-size: 7.5px; letter-spacing: -.15px; padding: 6px 8px; }
 }
 
 /* ===================== 넓은 화면 (태블릿 · 뷰 전용 링크) ===================== */

@@ -4,7 +4,7 @@
  */
 :root {
   color-scheme: dark;
-  --font: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font: Jua, Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-title: Jua, Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 
   --bg: #0a1a2e;
@@ -16,7 +16,7 @@
 
   /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
   --banner-fade: linear-gradient(180deg, rgba(10, 26, 46, 0) 0%, #0a1a2e 100%);
-  --gear-bg: rgba(10, 25, 46, .44);
+  --gear-bg: rgba(10, 25, 46, .78);
   --gear-border: rgba(253, 243, 215, .46);
   --gear-ink: #fdf3d7;
 
@@ -79,6 +79,7 @@
   --now-line: #ffffff;
   --now-dot: #ffffff;
 
+  --line: rgba(130, 165, 205, .22); /* 얇은 구분선 · 미니 카드 테두리 */
   --chip-bg: rgba(255, 255, 255, .055);
   --chip-border: rgba(130, 165, 205, .22);
   --chip-low-ink: #6ccfff;
@@ -101,10 +102,15 @@
   --fish-border: rgba(120, 170, 225, .35);
   --fish-ink: #eef7ff;
 
-  --sum-bg: rgba(255, 255, 255, .055);
-  --sum-border: rgba(140, 175, 215, .24);
+  --sum-bg: rgba(234, 179, 76, .11); /* 한줄 요약: 14물 박스·물때 곡선과 같은 골드 포인트 */
+  --sum-border: rgba(234, 179, 76, .55);
   --sum-k: #ffd266;
   --sum-ink: #e6f1fd;
+
+  --size-note-bg: rgba(220, 82, 82, .11); /* 대상어 아래 금지체장 경고 카드 */
+  --size-note-border: rgba(220, 96, 96, .55);
+  --size-note-label: #f07c7c;
+  --size-note-ink: #b9cde0;
 
   --warn-bg: linear-gradient(180deg, rgba(88, 28, 42, .74), rgba(62, 20, 32, .74));
   --warn-border: rgba(214, 90, 112, .55);
@@ -191,7 +197,7 @@ html[data-theme="pastel"] {
 
   /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
   --banner-fade: linear-gradient(180deg, rgba(220, 236, 249, 0) 0%, #dcecf9 100%);
-  --gear-bg: rgba(255, 252, 244, .72);
+  --gear-bg: rgba(255, 252, 244, .94);
   --gear-border: rgba(28, 52, 76, .26);
   --gear-ink: #1c344c;
 
@@ -254,6 +260,7 @@ html[data-theme="pastel"] {
   --now-line: #16425f;
   --now-dot: #ffffff;
 
+  --line: #d5e8f6; /* 얇은 구분선 · 미니 카드 테두리 */
   --chip-bg: #f5fafe;
   --chip-border: #d5e8f6;
   --chip-low-ink: #1f8ed3;
@@ -276,10 +283,15 @@ html[data-theme="pastel"] {
   --fish-border: #b9e2f5;
   --fish-ink: #16465f;
 
-  --sum-bg: #e8f4fc;
-  --sum-border: #bfdff3;
-  --sum-k: #1679b5;
+  --sum-bg: rgba(26, 136, 214, .10); /* 한줄 요약: 오션 블루 포인트 */
+  --sum-border: rgba(26, 136, 214, .45);
+  --sum-k: #0e6ba3;
   --sum-ink: #194a6d;
+
+  --size-note-bg: rgba(216, 72, 72, .08); /* 대상어 아래 금지체장 경고 카드 */
+  --size-note-border: rgba(208, 72, 72, .45);
+  --size-note-label: #c83c3c;
+  --size-note-ink: #46627a;
 
   --warn-bg: #fdeef1;
   --warn-border: #f4c6d0;

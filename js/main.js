@@ -16,29 +16,8 @@
     window.setTimeout(tick, 60000);
   }
 
-  /* ---------- 날짜 캡슐 표기: 2026. 12. 30 (수) · 음 11. 22 ---------- */
-  function dottedDate() {
-    var parts = String(DATA.date || '').split('-');
-    if (parts.length === 3) {
-      var wd = DATA.weekday ? ' (' + DATA.weekday + ')' : '';
-      return parts[0] + '. ' + parseInt(parts[1], 10) + '. ' + parseInt(parts[2], 10) + wd;
-    }
-    return DATA.dateLabel || '';
-  }
-  function dottedLunar() {
-    var m = String(DATA.lunar || '').match(/^(음|양)\s*(\d+)\s*[\/\.]\s*(\d+)/);
-    if (m) return m[1] + ' ' + parseInt(m[2], 10) + '. ' + parseInt(m[3], 10);
-    return DATA.lunar || '';
-  }
-
   /* ---------- 시작 ---------- */
   function init() {
-    /* 날짜 캡슐 (도트 폰트 Galmuri11 — CSS) */
-    var dTxt = $('dateTxt');
-    var lTxt = $('lunarTxt');
-    if (dTxt) dTxt.textContent = dottedDate();
-    if (lTxt) lTxt.textContent = dottedLunar();
-
     /* 하단 출처 */
     var foot = $('footNote');
     if (foot) {

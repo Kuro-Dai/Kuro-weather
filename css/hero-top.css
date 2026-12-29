@@ -1,0 +1,345 @@
+/* 전국 물때 · 날씨 — css/hero-top.css
+ * 히어로 카드 · 스와이프 덱 · 2컬럼 히어로 헤드(왼쪽: 항구명·메타·☆ + 날짜 + 일출·일몰 / 오른쪽: 물때 박스)
+ * 출조 지수 미니 카드(.score-box: 배지 + 기준 2줄)
+ */
+/* ===================== 히어로 카드 ===================== */
+.hero {
+  position: relative;
+  border-radius: 20px;
+  border: 1.6px solid var(--hero-border);
+  background: var(--hero-bg);
+  box-shadow: var(--hero-shadow);
+  padding: 14px 13px 13px;
+  margin-bottom: 12px;
+  touch-action: pan-y;
+  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.hero.swap { animation: heroIn .24s cubic-bezier(.22, 1, .36, 1); }
+@keyframes heroIn {
+  from { opacity: .6; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.hero.swap-next { animation: heroNext .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes heroNext {
+  0%   { opacity: .18; transform: translateX(64px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.hero.swap-prev { animation: heroPrev .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes heroPrev {
+  0%   { opacity: .18; transform: translateX(-64px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+/* 스와이프 드래그 중: 손가락을 묵직하게 따라오고, 취소 시 부드럽게 원위치 (바운스 없음) */
+.hero.is-dragging {
+  transform: translateX(var(--drag-x, 0px));
+  transition: none !important;
+  will-change: transform;
+}
+.hero.is-settling {
+  transform: translateX(0);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1) !important;
+}
+/* 넘어간 뒤 상단 카운터가 한 번 또렷하게 반짝여 인지성 강화 */
+.deck-count.is-flash {
+  animation: deckPulse .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes deckPulse {
+  0%   { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* ---- 스와이프 덱 내비게이션 바 (‹ · 전체 · 1 / 160 · ›) ---- */
+.deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px 0 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--curve-border);
+}
+.deck-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+  border: 1.4px solid var(--badge-ref-border);
+  background: var(--badge-ref-bg);
+  color: var(--badge-ref-ink);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s ease, background-color .2s ease, opacity .2s ease;
+}
+.deck-btn:active { transform: scale(.9); }
+.deck-btn:disabled { opacity: .32; cursor: default; }
+.deck-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 4px 12px 0; /* Jua 잉크 위 뜸 보정(고정 높이 안에서 +2px) */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--badge-ref-border);
+  background: var(--badge-ref-bg);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: -.1px;
+  color: var(--badge-ref-ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.deck-label { overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.deck-dot { opacity: .5; }
+.deck-count { color: var(--o-mul); font-variant-numeric: tabular-nums; }
+
+/* 2컬럼 헤드: 왼쪽 컬럼(항구명·메타·☆ → 날짜 → 일출·일몰)이 오른쪽 물때 박스 높이에 밀리지 않고 바로 아래 붙는다 */
+.hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-left { flex: 1 1 auto; min-width: 0; }
+.hero-info { flex: 1 1 auto; min-width: 0; }
+
+/* ---- A안 헤더: [항구명] [해역 / 물때식 · 기준 항구 2줄] [☆] 한 줄 가로 배치 ----
+ * 자리가 모자라면(아주 긴 항구명 · 320px) 메타+별 묶음(.harbor-side)이 자연스럽게 아래 줄로 흐른다.
+ * 항구명은 nowrap + 말줄임 안전장치, 160곳 전부 잘림 없이 들어오도록 clamp(18px, 5.4vw, 22px). */
+.name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  margin-left: -1px;
+}
+.harbor {
+  flex: 0 1 auto;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(18px, 5.4vw, 22px);
+  line-height: 1.12;
+  letter-spacing: -.5px;
+  margin: 0;
+  padding: 2px 0; /* overflow:hidden 안에서도 가장 큰 잉크(제주 추자도 등)가 위쪽 1px도 잘리지 않도록 */
+  color: var(--text);
+  word-break: keep-all;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Jua 잉크가 줄 상자 위로 뜨는 만큼 글자만 시각 중앙으로 미세 보정 (레이아웃 높이 불변) */
+  position: relative;
+  top: .105em;
+}
+.harbor-side {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.harbor-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding-top: 4px; /* Jua 잉크가 위로 뜨는 만큼 2줄 블록을 내려 항구명·☆와 같은 광학 중심선으로 */
+  line-height: 1.25;
+  font-size: 10.5px;
+  letter-spacing: -.1px;
+  white-space: nowrap;
+}
+.harbor-meta .hm-sea { color: var(--badge-sea-ink); }
+.harbor-meta .hm-ref { color: var(--muted); }
+.fav {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 3px 0 0; /* ☆ 글리프(Jua 잉크)를 상자 정중앙에 */
+  margin: -10px -6px -10px 0; /* 왼쪽 여백 0 → 터치 상자가 메타 글자와 겹치지 않음 */
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fav-off);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .15s ease, color .15s ease;
+}
+.fav.is-on { color: var(--fav-on); }
+.fav:active { transform: scale(.84); }
+
+/* ---- 왼쪽 컬럼: 항구명 바로 아래 날짜·음력 → 일출·일몰 ---- */
+.hero-date {
+  margin-top: 5px; /* 항구명 잉크 바로 아래 일정한 리듬 */
+  padding-left: 2px;
+  text-align: left;
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero-date .hd-sep { opacity: .5; }
+.hero-date .hd-lunar { opacity: .9; }
+.sun-row {
+  margin-top: 4px; /* 날짜↔일출일몰↔파고 균일한 4~8px 수직 리듬 */
+  padding-left: 2px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.3;
+  letter-spacing: -.15px;
+  white-space: nowrap;
+}
+.sun-row.pending-sub { margin-top: 4px; color: var(--muted); }
+
+.tide-box {
+  flex: 0 0 auto;
+  min-width: 94px;
+  text-align: center;
+  padding: 9px 10px 7px;
+  border-radius: 16px;
+  border: 1.6px solid var(--tide-border);
+  background: var(--tide-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 12px rgba(0, 0, 0, .16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.tide-mul {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.02;
+  letter-spacing: -.5px;
+  color: var(--tide-ink);
+  white-space: nowrap;
+}
+/* 이전 '조차 19cm' 자리: 컬러 SVG 날씨 아이콘(13px) + 4px 간격 + 날씨 텍스트 (수평 정중앙) */
+.tide-wx {
+  margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -.2px;
+  color: var(--tide-sub);
+  white-space: nowrap;
+}
+.tide-wx-ico {
+  flex: 0 0 auto;
+  display: block;
+  width: 13px;
+  height: 13px;
+  position: relative;
+  top: -.5px; /* 아이콘 그림(구름·해) 중심을 날씨 글자 잉크 중심에 광학 정렬 */
+}
+
+/* ---- 출조 지수 영역 (좌: 일출일몰 아래 바짝 붙은 파고·바람·최저 + 기준 / 우: 14물형 2줄 카드) ---- */
+.score-box {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+}
+.score-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding-top: 0;
+  padding-left: 2px; /* 항구명·날짜·일출일몰과 동일한 왼쪽 수직 정렬선 */
+}
+.score-badge {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 94px;
+  padding: 4px 10px 2px;
+  border-radius: 13px;
+  border: 1.5px solid transparent;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+.score-badge .score-k { font-size: 10.5px; font-weight: 400; line-height: 1.05; opacity: .88; }
+.score-badge .score-v { font-size: 21px; font-weight: 400; line-height: 1; letter-spacing: -.3px; }
+.score-badge.sc-good { background: var(--score-good-bg); color: var(--score-good-ink); border-color: var(--score-good-br); }
+.score-badge.sc-normal { background: var(--score-normal-bg); color: var(--score-normal-ink); border-color: var(--score-normal-br); }
+.score-badge.sc-caution { background: var(--score-caution-bg); color: var(--score-caution-ink); border-color: var(--score-caution-br); }
+.score-detail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--muted);
+  letter-spacing: -.15px;
+}
+.sc-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.sc-txt { padding-top: 2px; line-height: 1; }
+.sc-sep { opacity: .45; padding-top: 1px; line-height: 1; }
+.sc-ico { width: 13px; height: 13px; flex: 0 0 auto; display: block; }
+.sun-row .sun-item + .sun-item { margin-left: 12px; }
+.score-rule {
+  /* '좋음:' / '주의:' 두 줄을 은은하고 작게 (주요 정보 방해 0) */
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  padding-left: 0;
+  text-align: left;
+  font-size: 8.5px;
+  line-height: 1.42;
+  letter-spacing: .05px;
+  opacity: .56;
+  color: var(--muted-2);
+  word-break: keep-all;
+}
+.score-rule .rule-v { display: block; min-width: 0; }
+
+/* 좁은 화면(320px)에서도 날짜·일출·일몰 줄과 출조 지수 행이 1줄로 유지되도록 */
+@media (max-width: 360px) {
+  .hero-date { font-size: 12.5px; } /* v6: 1줄 유지 */
+  .sun-row { font-size: 11.5px; margin-top: 2.4px; } /* v6: 320px에서 1줄 유지 */
+  .score-box { gap: 8px; padding: 0; }
+  .score-badge { min-width: 84px; padding: 7px 8px 4px; } /* 14물 박스(min-width 84px, cards.css)와 같은 폭 → 중심선 정렬 */
+  .score-badge .score-k { font-size: 10.5px; }
+  .score-badge .score-v { font-size: 20px; }
+  .score-detail { font-size: 10.5px; gap: 2px 4px; letter-spacing: -.2px; }
+  .sc-ico { width: 11.5px; height: 11.5px; }
+  .score-rule { margin-top: 1px; font-size: 7.8px; }
+}
+

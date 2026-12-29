@@ -1,0 +1,86 @@
+/* 전국 물때 · 날씨 — css/hero-curve.css
+ * 물때 곡선 · 극값 칩 · 조차 요약 한 줄
+ * (Jua 는 단일 굵기 400 폰트 → faux-bold 를 쓰지 않고 크기·색 대비로 위계를 만든다)
+ */
+/* ---- 물때 곡선 ---- */
+.curve-wrap {
+  margin-top: 12px;
+  padding: 8px 8px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--curve-border);
+  background: var(--curve-bg);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.curve-fill { fill: url(#tideFill); }
+.curve-line {
+  fill: none;
+  stroke: var(--curve-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.curve-base { stroke: var(--curve-border); stroke-width: 1; }
+.dot { stroke: var(--dot-ring); stroke-width: 2.2; }
+.dot-low { fill: var(--low); }
+.dot-high { fill: var(--high); }
+.now-line {
+  stroke: var(--now-line);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  opacity: .8;
+}
+.now-dot { fill: var(--now-dot); stroke: var(--curve-line); stroke-width: 2; }
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.chips.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+  padding: 7px 2px 6px; /* Jua 잉크 위 뜸 보정 */
+  border-radius: 11px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.chip-k { font-size: 11px; font-weight: 400; line-height: 1.25; }
+.chip.low .chip-k { color: var(--chip-low-ink); }
+.chip.high .chip-k { color: var(--chip-high-ink); }
+.chip-t {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--chip-t);
+  letter-spacing: -.3px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.chip-cm { font-size: 11px; font-weight: 400; color: var(--chip-cm); line-height: 1.25; }
+
+/* ---- 극값 칩 바로 아래 조차 요약 한 줄 (테두리 없는 은은한 중앙 정렬) ---- */
+.tide-range-row {
+  margin-top: 9px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -.05px;
+  color: var(--muted);
+  opacity: .85;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

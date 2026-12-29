@@ -4,6 +4,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; }
 html { background-color: var(--bg); }
+/* Jua(400 단일 굵기)에 맞춰 제목 기본 굵기도 400 (브라우저 기본 bold 700 → faux-bold 방지) */
+h1, h2, h3, h4 { font-weight: 400; }
 
 body {
   font-family: var(--font);
