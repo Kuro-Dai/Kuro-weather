@@ -82,10 +82,9 @@
     return hour < r || hour >= s;
   }
 
-  /* ---------- 테마: 자동(폰 설정) → 다크 → 파스텔 ---------- */
+  /* ---------- 테마: 자동(폰 설정) · 다크 · 파스텔 (설정 시트 3분할 버튼) ---------- */
   var mq = app.mq = (window.matchMedia) ? window.matchMedia('(prefers-color-scheme: light)') : null;
   var THEME_LABEL = { auto: '자동', dark: '다크', pastel: '파스텔' };
-  var THEME_NEXT = { auto: 'dark', dark: 'pastel', pastel: 'auto' };
 
   function normTheme(v) {
     return (v === 'dark' || v === 'pastel' || v === 'auto') ? v : 'auto';
@@ -100,18 +99,17 @@
     var root = document.documentElement;
     root.setAttribute('data-theme', res);
     root.setAttribute('data-theme-mode', state.theme);
-    var btn = $('themeBtn');
-    if (btn) {
-      btn.textContent = THEME_LABEL[state.theme];
-      btn.setAttribute('aria-label', '테마: ' + THEME_LABEL[state.theme] +
-        (state.theme === 'auto' ? ' (폰 설정 따라감)' : '') +
-        ' — 누르면 ' + THEME_LABEL[THEME_NEXT[state.theme]]);
+    var segs = document.querySelectorAll('[data-theme-choice]');
+    for (var i = 0; i < segs.length; i++) {
+      var on = segs[i].getAttribute('data-theme-choice') === state.theme;
+      if (on) segs[i].classList.add('is-on'); else segs[i].classList.remove('is-on');
+      segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var meta = $('metaTheme');
     if (meta) meta.setAttribute('content', res === 'pastel' ? '#dcecf9' : '#0a1a2e');
   }
-  function onThemeClick() {
-    state.theme = THEME_NEXT[state.theme];
+  function setTheme(mode) {
+    state.theme = normTheme(mode);
     lsSet('tide_theme', state.theme);
     applyTheme();
   }
@@ -177,7 +175,7 @@
   app.lsGet = lsGet; app.lsSet = lsSet; app.ssGet = ssGet; app.ssSet = ssSet;
   app.pad2 = pad2; app.E = E; app.getHarbor = getHarbor; app.mulText = mulText;
   app.kstNow = kstNow; app.toMin = toMin; app.hourNum = hourNum; app.isNightHour = isNightHour;
-  app.normTheme = normTheme; app.applyTheme = applyTheme; app.onThemeClick = onThemeClick;
+  app.normTheme = normTheme; app.applyTheme = applyTheme; app.setTheme = setTheme;
   app.onSystemThemeChange = onSystemThemeChange;
   app.loadFavs = loadFavs; app.favIdList = favIdList; app.saveFavs = saveFavs;
   app.favCount = favCount; app.toggleFav = toggleFav;

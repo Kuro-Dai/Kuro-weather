@@ -52,5 +52,20 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(26px + env(safe-area-inset-bottom, 0px));
+  padding: 0 14px calc(26px + env(safe-area-inset-bottom, 0px));
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.sheet-open { overflow: hidden; }

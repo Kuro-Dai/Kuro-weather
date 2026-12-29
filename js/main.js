@@ -16,13 +16,28 @@
     window.setTimeout(tick, 60000);
   }
 
+  /* ---------- 날짜 캡슐 표기: 2026. 12. 30 (수) · 음 11. 22 ---------- */
+  function dottedDate() {
+    var parts = String(DATA.date || '').split('-');
+    if (parts.length === 3) {
+      var wd = DATA.weekday ? ' (' + DATA.weekday + ')' : '';
+      return parts[0] + '. ' + parseInt(parts[1], 10) + '. ' + parseInt(parts[2], 10) + wd;
+    }
+    return DATA.dateLabel || '';
+  }
+  function dottedLunar() {
+    var m = String(DATA.lunar || '').match(/^(음|양)\s*(\d+)\s*[\/\.]\s*(\d+)/);
+    if (m) return m[1] + ' ' + parseInt(m[2], 10) + '. ' + parseInt(m[3], 10);
+    return DATA.lunar || '';
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
-    /* 날짜 배지 */
+    /* 날짜 캡슐 (도트 폰트 Galmuri11 — CSS) */
     var dTxt = $('dateTxt');
     var lTxt = $('lunarTxt');
-    if (dTxt) dTxt.textContent = DATA.dateLabel;
-    if (lTxt) lTxt.textContent = DATA.lunar;
+    if (dTxt) dTxt.textContent = dottedDate();
+    if (lTxt) lTxt.textContent = dottedLunar();
 
     /* 하단 출처 */
     var foot = $('footNote');
@@ -33,11 +48,47 @@
     /* 테마 */
     state.theme = app.normTheme(app.lsGet('tide_theme'));
     app.applyTheme();
-    var themeBtn = $('themeBtn');
-    if (themeBtn) themeBtn.addEventListener('click', app.onThemeClick);
     if (app.mq) {
       if (app.mq.addEventListener) app.mq.addEventListener('change', app.onSystemThemeChange);
       else if (app.mq.addListener) app.mq.addListener(app.onSystemThemeChange);
+    }
+
+    /* 설정 바텀시트 (톱니 버튼 · 딤 · × · Esc 닫기 · 화면 모드 3분할) */
+    var sheetRoot = $('sheetRoot');
+    var settingsBtn = $('settingsBtn');
+    var sheetClose = $('sheetClose');
+    var sheetDim = $('sheetDim');
+    var sheetInfo = $('sheetInfo');
+    if (sheetInfo) sheetInfo.textContent = '현재 ' + DATA.harbors.length + '개 항구 · 섬 | 조석 국립해양조사원 · 기상 Open-Meteo';
+
+    function openSheet() {
+      if (!sheetRoot) return;
+      sheetRoot.classList.add('is-open');
+      sheetRoot.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('sheet-open');
+      if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
+      if (sheetClose) sheetClose.focus();
+    }
+    function closeSheet() {
+      if (!sheetRoot || !sheetRoot.classList.contains('is-open')) return;
+      if (settingsBtn) { settingsBtn.setAttribute('aria-expanded', 'false'); settingsBtn.focus(); }
+      sheetRoot.classList.remove('is-open');
+      document.body.classList.remove('sheet-open');
+      sheetRoot.setAttribute('aria-hidden', 'true');
+    }
+    if (settingsBtn) settingsBtn.addEventListener('click', function () {
+      if (sheetRoot && sheetRoot.classList.contains('is-open')) closeSheet(); else openSheet();
+    });
+    if (sheetClose) sheetClose.addEventListener('click', closeSheet);
+    if (sheetDim) sheetDim.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' || ev.key === 'Esc') closeSheet();
+    });
+    var themeChoices = document.querySelectorAll('[data-theme-choice]');
+    for (var tc = 0; tc < themeChoices.length; tc++) {
+      themeChoices[tc].addEventListener('click', function () {
+        app.setTheme(this.getAttribute('data-theme-choice'));
+      });
     }
 
     /* 즐겨찾기 · 마지막 선택 · 해역 */

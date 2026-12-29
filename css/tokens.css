@@ -14,14 +14,31 @@
   --muted: #a5bcd4;
   --muted-2: #7d95ad;
 
-  --title-shadow: 0 2px 8px rgba(0, 0, 0, .35);
-  --date-bg: rgba(35, 70, 110, .78);
-  --date-ink: #e6f2ff;
-  --date-border: rgba(110, 160, 215, .55);
+  /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
+  --banner-fade: linear-gradient(180deg, rgba(10, 26, 46, 0) 0%, #0a1a2e 100%);
+  --pill-bg: rgba(10, 25, 46, .64);
+  --pill-ink: #fdf3d7;
+  --pill-border: rgba(253, 243, 215, .58);
+  --pill-shadow: 0 2px 8px rgba(0, 0, 0, .22);
+  --gear-bg: rgba(10, 25, 46, .44);
+  --gear-border: rgba(253, 243, 215, .46);
+  --gear-ink: #fdf3d7;
 
-  --chipbtn-bg: rgba(255, 255, 255, .08);
-  --chipbtn-border: rgba(140, 180, 225, .4);
-  --chipbtn-ink: #dbe9f8;
+  --sheet-dim: rgba(3, 9, 18, .62);
+  --sheet-bg: #102238;
+  --sheet-border: rgba(120, 165, 215, .28);
+  --sheet-ink: #eaf3ff;
+  --sheet-sub: #9fb7cf;
+  --sheet-grip: rgba(160, 190, 225, .42);
+  --sheet-shadow: 0 -14px 36px rgba(0, 0, 0, .45);
+  --seg-bg: rgba(255, 255, 255, .06);
+  --seg-border: rgba(130, 165, 205, .26);
+  --seg-ink: #cddff2;
+  --seg-on-bg: #f2a91f;
+  --seg-on-ink: #12263e;
+  --seg-on-border: #f2a91f;
+  --sheet-ask-bg: #1b74b8;
+  --sheet-ask-ink: #ffffff;
 
   --input-bg: rgba(11, 27, 50, .86);
   --input-border: rgba(110, 165, 225, .5);
@@ -176,14 +193,31 @@ html[data-theme="pastel"] {
   --muted: #547896;
   --muted-2: #7e9ab1;
 
-  --title-shadow: 0 1px 0 rgba(255, 255, 255, .65);
-  --date-bg: rgba(255, 255, 255, .9);
-  --date-ink: #14405f;
-  --date-border: #c9e3f6;
+  /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
+  --banner-fade: linear-gradient(180deg, rgba(220, 236, 249, 0) 0%, #dcecf9 100%);
+  --pill-bg: rgba(255, 252, 244, .82);
+  --pill-ink: #1c344c;
+  --pill-border: rgba(28, 52, 76, .28);
+  --pill-shadow: 0 2px 8px rgba(60, 110, 150, .18);
+  --gear-bg: rgba(255, 252, 244, .72);
+  --gear-border: rgba(28, 52, 76, .26);
+  --gear-ink: #1c344c;
 
-  --chipbtn-bg: rgba(255, 255, 255, .92);
-  --chipbtn-border: #b9ddf4;
-  --chipbtn-ink: #1b6fa5;
+  --sheet-dim: rgba(20, 45, 70, .38);
+  --sheet-bg: #ffffff;
+  --sheet-border: #d3e7f6;
+  --sheet-ink: #16425f;
+  --sheet-sub: #6d8ea8;
+  --sheet-grip: #c5dcee;
+  --sheet-shadow: 0 -12px 30px rgba(40, 90, 130, .22);
+  --seg-bg: #f2f9fe;
+  --seg-border: #cfe5f6;
+  --seg-ink: #4a6f8d;
+  --seg-on-bg: #1b93d6;
+  --seg-on-ink: #ffffff;
+  --seg-on-border: #1b93d6;
+  --sheet-ask-bg: #1b74b8;
+  --sheet-ask-ink: #ffffff;
 
   --input-bg: #ffffff;
   --input-border: #b8dcf3;
