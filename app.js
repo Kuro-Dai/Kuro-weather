@@ -12,7 +12,7 @@
   var ATLAS_W = 448, ATLAS_H = 164;
   var SPRITE_S = 0.52;                  /* 아틀라스 → 도트 물고기 표시 배율 (세로 18~20px) */
   var FAV_KEY = 'tide_favs';            /* 즐겨찾기: JSON 배열 하나만 저장, 탭할 때만 write */
-  var DROP_LIMIT = 20;                  /* 검색 드롭다운 최대 표시 건수 (전국 100곳에서도 매끄럽게) */
+  var DROP_LIMIT = 20;                  /* 검색 드롭다운 최대 표시 건수 (전국 138곳에서도 매끄럽게) */
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -168,6 +168,12 @@
     var plainName = h.name.replace(/\s*항$/, '');
     var hay = (plainName + ' ' + h.short + ' ' + (h.region || '') + ' ' + h.sea).toLowerCase().replace(/\s+/g, '');
     if (hay.indexOf(q) >= 0) return true;
+    /* '대포항'·'속천항'처럼 '항'을 붙여 검색하면 이름의 단어에서 '항'만 뗀 말과 정확히 맞는지 본다
+       ('포항'이 목포항·후포항에 걸리지 않도록 단어 단위로만 비교) */
+    if (q.length > 1 && q.charAt(q.length - 1) === '항') {
+      var q2 = q.slice(0, -1);
+      if ((' ' + plainName.toLowerCase() + ' ').indexOf(' ' + q2 + ' ') >= 0) return true;
+    }
     if (isChosungQuery(q)) {
       var parts = (h.name + ' ' + (h.region || '') + ' ' + h.sea + ' ' + h.short).split(/\s+/);
       for (var i = 0; i < parts.length; i++) {
