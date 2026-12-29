@@ -107,6 +107,12 @@
     }
     var meta = $('metaTheme');
     if (meta) meta.setAttribute('content', res === 'pastel' ? '#dcecf9' : '#0a1a2e');
+    /* 테마별 수채화 배너: 다크=달빛 밤바다 / 파스텔=노을 바다 (자동 모드는 시스템 변경 시 여기서 즉시 교체) */
+    var banner = $('bannerImg');
+    if (banner) {
+      var bSrc = (res === 'pastel') ? 'assets/header_banner_pastel.webp' : 'assets/header_banner_dark.webp';
+      if (banner.getAttribute('src') !== bSrc) banner.setAttribute('src', bSrc);
+    }
   }
   function setTheme(mode) {
     state.theme = normTheme(mode);

@@ -16,10 +16,6 @@
 
   /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
   --banner-fade: linear-gradient(180deg, rgba(10, 26, 46, 0) 0%, #0a1a2e 100%);
-  --pill-bg: rgba(10, 25, 46, .64);
-  --pill-ink: #fdf3d7;
-  --pill-border: rgba(253, 243, 215, .58);
-  --pill-shadow: 0 2px 8px rgba(0, 0, 0, .22);
   --gear-bg: rgba(10, 25, 46, .44);
   --gear-border: rgba(253, 243, 215, .46);
   --gear-ink: #fdf3d7;
@@ -195,10 +191,6 @@ html[data-theme="pastel"] {
 
   /* ── Kuro's Weather 수채화 배너 헤더 · 설정 바텀시트 ── */
   --banner-fade: linear-gradient(180deg, rgba(220, 236, 249, 0) 0%, #dcecf9 100%);
-  --pill-bg: rgba(255, 252, 244, .82);
-  --pill-ink: #1c344c;
-  --pill-border: rgba(28, 52, 76, .28);
-  --pill-shadow: 0 2px 8px rgba(60, 110, 150, .18);
   --gear-bg: rgba(255, 252, 244, .72);
   --gear-border: rgba(28, 52, 76, .26);
   --gear-ink: #1c344c;

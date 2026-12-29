@@ -96,7 +96,6 @@
 
 /* ===================== 좁은 화면 (320px) ===================== */
 @media (max-width: 360px) {
-  .date-capsule { top: 55%; }
   .harbor { font-size: 21px; }
   .fav { width: 40px; height: 40px; margin: -8px -5px -8px -4px; font-size: 20px; }
   .tide-box { min-width: 82px; padding: 7px 8px 8px; }

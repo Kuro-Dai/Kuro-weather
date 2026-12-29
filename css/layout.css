@@ -23,45 +23,17 @@
   -webkit-user-drag: none;
   pointer-events: none;
 }
-/* 배너 하단 → 현재 테마 배경색으로 테두리 없이 스며드는 페이드 */
+/* 배너 하단 → 현재 테마 배경색으로 테두리 없이 스며드는 페이드 (그림 속 날짜 글씨를 가리지 않도록 얇게) */
 .banner::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 30%;
+  height: 14%;
   background: var(--banner-fade);
   pointer-events: none;
 }
-
-/* ---- 적응형 반투명 캡슐 날짜 (음력 포함) ---- */
-.date-capsule {
-  position: absolute;
-  top: 58%;
-  left: 9%;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px 3px 11px;
-  border-radius: 999px;
-  background: var(--pill-bg);
-  border: 1px solid var(--pill-border);
-  color: var(--pill-ink);
-  box-shadow: var(--pill-shadow);
-  font-family: 'Galmuri11', Pretendard, monospace;
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
-  white-space: nowrap;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  transition: background-color .25s ease, color .2s ease, border-color .25s ease;
-}
-.date-capsule strong { font-weight: 400; }
-.date-capsule .dot { opacity: .62; }
 
 /* ---- 우측 상단 톱니 설정 버튼 (44px 터치 · 32px 원) ---- */
 .settings-btn {
