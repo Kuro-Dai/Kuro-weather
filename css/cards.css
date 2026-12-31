@@ -84,6 +84,69 @@
 .no-result[hidden] { display: none; }
 .no-result p { margin: 0 0 10px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
 
+/* ===================== 유튜브 채널 연결 카드 ===================== */
+.yt-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.4px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  color: var(--text);
+  transition: transform .12s ease, opacity .15s ease, background-color .25s ease, border-color .25s ease;
+}
+.yt-card:active { transform: scale(0.985); opacity: .92; }
+.yt-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 59, 48, .12);
+  border: 1px solid rgba(255, 59, 48, .28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.yt-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.yt-title {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text);
+  letter-spacing: -.15px;
+}
+.yt-sub {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yt-cta {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--tab-on-bg);
+  color: var(--tab-on-ink);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .foot {
   margin: 14px 0 0;
   text-align: center;

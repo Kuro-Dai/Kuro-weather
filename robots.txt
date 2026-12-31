@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kuro-dai.github.io/Kuro-weather/sitemap.xml

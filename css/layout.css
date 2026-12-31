@@ -35,6 +35,28 @@
   pointer-events: none;
 }
 
+/* ---- 우측 상단 유튜브 아이콘 버튼 (톱니 왼쪽 · 동일 32px 원) ---- */
+.yt-btn {
+  position: absolute;
+  top: 4px;
+  right: 42px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--gear-bg);
+  border: 1px solid var(--gear-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .2s ease, border-color .2s ease, transform .12s ease;
+}
+.yt-btn svg { display: block; }
+.yt-btn:active { transform: scale(.9); }
+
 /* ---- 우측 상단 톱니 설정 버튼 (44px 터치 · 32px 원) ---- */
 .settings-btn {
   position: absolute;
